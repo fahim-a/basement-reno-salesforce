@@ -1,0 +1,71 @@
+# Basement Renovation Salesforce Portal Archive
+
+A local-first archival and visualization pipeline for a contractor's Salesforce Experience Cloud portal. Because customer/client portal accounts are not afforded Salesforce REST/Chatter API access (`/services/data/` returns `401 INVALID_SESSION_ID` / `403 API_DISABLED_FOR_ORG`), `src/sync_portal.py` automates a headless Chromium session via Playwright to extract Chatter posts, progress photos, and financial tables directly from the rendered portal UI.
+
+> [!WARNING]
+> **Disclaimer:** This scraper is highly dependent on the target Salesforce Experience Cloud DOM structure, CSS selectors, and page layout not changing. It is known to work with the Salesforce portal template/schema used by **[Ottawa General Contractors (OGC LTD)](https://www.ottawageneralcontractors.com/)**. Portal upgrades or theme changes may require updating the selectors in `src/sync_portal.py`. *(Last verified against the live portal on `2026-11-29` — Salesforce API `v68.0`, Playwright `1.65.2`.)*
+
+## Why This Exists
+Contractor portals are temporary — once a renovation wraps up, portal access often expires, taking hundreds of progress photos, Chatter updates, and financial summaries with it. This project:
+1. **Archives** all Chatter messages, full-resolution progress photos (with original timestamps), and structured financial tables (`Summary`, `Payments`, `Change Orders`) locally into `dist/`.
+2. **Enriches** every photo using a local vision-language model (`qwen3-vl:4b` via Ollama) to tag the construction phase (`Framing`, `Insulation`, `Electrical`, `Plumbing`, `Drywall`, `Mudding`, etc.), room, and a concise caption.
+3. **Builds** a 100% standalone, offline-ready `dist/timeline/index.html` with search, date-range filtering, a Time-Lapse slideshow, and a full-page **Account Summary** view with **Summary**, **Payments**, and **Change Orders** tabs.
+
+## Project Structure
+- `src/run.py` — Single entrypoint that runs `sync_portal.py` → `analyze_photos.py` → `build_timeline.py`.
+- `src/sync_portal.py` — Logs into Salesforce via Playwright, extracts `account_summary.json` from DOM tables, batch-downloads new Chatter posts and photos (`8` workers) into `dist/raw_downloads/`, and tracks seen post/photo IDs in `dist/seen_posts.json`.
+- `src/analyze_photos.py` — Optionally resizes photos in memory (`768px` max) and analyzes them in parallel (`4` workers) via local Ollama, caching results in `dist/photo_metadata.json` and logging run metrics to `dist/debug.log`.
+- `src/build_timeline.py` — Generates `dist/timeline/index.html` and date-sorted photo folders in `dist/timeline/YYYY-MM-DD/`.
+- `dist/` — Git-ignored runtime output directory (`raw_downloads/`, `timeline/`, `photo_metadata.json`, `seen_posts.json`, `debug.log`).
+
+## Usage Scenarios
+
+### 1. Incremental Sync (Daily / Weekly)
+Fetches only new Chatter posts and photos not yet in `dist/seen_posts.json`, analyzes only new photos, and rebuilds the timeline:
+```powershell
+python src/run.py
+```
+
+### 2. Full Clean Rebuild
+Wipes `dist/raw_downloads/`, `dist/seen_posts.json`, and `dist/photo_metadata.json`, then re-downloads, re-analyzes, and rebuilds from scratch:
+```powershell
+python src/run.py --reset --force
+```
+
+### 3. Re-Analyze All Photos Only
+Clears `dist/photo_metadata.json` and re-analyzes every photo in `dist/raw_downloads/photos/`:
+```powershell
+python src/analyze_photos.py --force
+python src/build_timeline.py
+```
+
+## Options & Configuration
+
+### CLI Flags (`src/run.py` & individual scripts)
+- `--reset` (`run.py`, `sync_portal.py`) — Wipes `dist/raw_downloads/` and `dist/seen_posts.json` for a full fresh download (preserves `dist/photo_metadata.json`).
+- `--force` (`run.py`, `analyze_photos.py`) — Clears `dist/photo_metadata.json` and re-analyzes all photos from scratch.
+- `--no-resize` (`run.py`, `analyze_photos.py`) — Sends full-resolution images to Ollama instead of resizing.
+- `--max-dim 1024` (`run.py`, `analyze_photos.py`) — Overrides the default `768px` max resize dimension.
+- `--no-debug` (`run.py`, `sync_portal.py`, `analyze_photos.py`) — Disables writing to `dist/debug.log` (shared debug log is on by default).
+
+### Environment (`.env`)
+Copy `.env.example` to `.env` and fill in your credentials:
+- `SF_LOGIN_URL` — Salesforce Experience Cloud login URL.
+- `SF_USERNAME` / `SF_PASSWORD` — Portal credentials.
+
+### Vision Analyzer (`src/analyze_photos.py`)
+- `MODEL` (default `"qwen3-vl:4b"`) — Ollama vision model name.
+- `OLLAMA_URL` (default `"http://localhost:11434/api/generate"`) — Local Ollama endpoint.
+- `MAX_IMAGE_DIM` (default `768`) — Max pixel dimension for in-memory JPEG resizing before inference.
+- `WORKERS` (default `4`) — Concurrent `ThreadPoolExecutor` worker count.
+
+## Screenshots
+
+### Timeline Overview (AI Phase Badges & Captions)
+![Timeline Overview](docs/images/timeline_overview.png)
+
+### Account Summary (Full-Page View with Summary, Payments & Change Orders Tabs)
+![Account Summary](docs/images/account_summary.png)
+
+### Time-Lapse Slideshow
+![Time-Lapse Slideshow](docs/images/time_lapse.png)
