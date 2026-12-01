@@ -75,9 +75,14 @@ import { jsPDF } from 'jspdf';
       }, [showLogs]);
       const [expandedRun, setExpandedRun] = useState(null);
       const [showRefreshMenu, setShowRefreshMenu] = useState(false);
-      const [optReset, setOptReset] = useState(false);
       const [optSync, setOptSync] = useState(true);
       const [optAnalyze, setOptAnalyze] = useState(true);
+      const resetAllData = () => {
+        if (!window.confirm('Clear all downloaded posts, photos, and analysis metadata?')) return;
+        fetch('/api/reset', { method: 'POST' })
+          .then(r => { if (!r.ok) throw new Error(); setCfgMsg('All data cleared.'); setTimeout(() => window.location.reload(), 600); })
+          .catch(() => setCfgMsg('Failed (requires src/server.py)'));
+      };
       const timerRef = React.useRef(null);
       const activeEntryIdRef = React.useRef(null);
       const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
@@ -271,6 +276,9 @@ import { jsPDF } from 'jspdf';
                 <button onClick={() => { const next = !showLogs; setShowLogs(next); if (next) fetchLogs(); }} className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
                   Debug Log
                 </button>
+                <button onClick={resetAllData} className="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/60 text-rose-300">
+                  Reset Data
+                </button>
               </div>
               <div className="flex gap-2">
                 {isSyncing ? (
@@ -279,12 +287,11 @@ import { jsPDF } from 'jspdf';
                   <div className="relative inline-flex">
                       {(() => {
                         const doAnalyze = optAnalyze && ollamaOk !== false;
-                        const doReset = isDirty ? true : optReset;
                         const mode = optSync && doAnalyze ? 'all' : optSync ? 'sync' : doAnalyze ? 'analyze' : null;
                         const canRun = !!mode && (!optSync || hasPortalCfg);
                         const runSelected = () => isDirty
-                          ? save(true, mode, { reset: doReset, force: doReset })
-                          : refreshData(mode, { reset: doReset, force: doReset });
+                          ? save(true, mode, {})
+                          : refreshData(mode, {});
                         return (
                           <>
                             <button disabled={!canRun} onClick={runSelected} title={!canRun ? 'Select at least one step (and enter portal credentials for Sync)' : ''} className="px-3 py-1.5 rounded-l-lg bg-sky-600 hover:bg-sky-500 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed">
@@ -293,10 +300,6 @@ import { jsPDF } from 'jspdf';
                             <button onClick={() => setShowRefreshMenu(v => !v)} className="px-2 py-1.5 rounded-r-lg bg-sky-700 hover:bg-sky-600 text-white border-l border-sky-500/40" title="Run options">&#9662;</button>
                             {showRefreshMenu && (
                               <div className="absolute right-0 bottom-full mb-1.5 w-52 rounded-xl bg-slate-900 border border-slate-700 shadow-xl p-2 space-y-1.5 z-20">
-                                <label className="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-800 cursor-pointer text-amber-400">
-                                  <input type="checkbox" checked={doReset} disabled={isDirty} onChange={e => setOptReset(e.target.checked)} />
-                                  <span>Reset</span>
-                                </label>
                                 <label className="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-800 cursor-pointer text-slate-200">
                                   <input type="checkbox" checked={optSync} onChange={e => setOptSync(e.target.checked)} />
                                   <span>Sync Posts</span>

@@ -133,6 +133,23 @@ class Handler(SimpleHTTPRequestHandler):
             pf.parent.mkdir(parents=True, exist_ok=True)
             pf.write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": "Cancelled"}), encoding="utf-8")
             return self._json(200, {"ok": True, "cancelled": cancelled})
+        if self.path == "/api/reset":
+            import shutil
+            dist = BASE_DIR / "dist"
+            if (dist / "raw_downloads").exists():
+                shutil.rmtree(dist / "raw_downloads")
+            for f in ("seen_posts.json", "last_analysis.json"):
+                if (dist / f).exists():
+                    (dist / f).unlink()
+            tl = dist / "timeline"
+            if (tl / "data.js").exists():
+                (tl / "data.js").unlink()
+            if tl.exists():
+                for d in tl.iterdir():
+                    if d.is_dir() and len(d.name) == 10 and d.name[4] == "-" and d.name[7] == "-":
+                        shutil.rmtree(d)
+            (dist / "progress.json").write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": "Cleared"}), encoding="utf-8")
+            return self._json(200, {"ok": True})
         self._json(404, {"error": "Not found"})
 
 
