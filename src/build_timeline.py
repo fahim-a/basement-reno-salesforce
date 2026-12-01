@@ -63,25 +63,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <select value={rightIdx} onChange={(e) => setRightIdx(Number(e.target.value))} className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
                 {photos.map((p, i) => <option key={p.rel} value={i}>After: {p.date} — {p.name}</option>)}
               </select>
-              {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
             <div className="relative w-full h-[60vh] overflow-hidden rounded-xl bg-black select-none">
               <img src={right.rel} alt={right.name} className="absolute inset-0 w-full h-full object-contain" />
               <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
                 <img src={left.rel} alt={left.name} className="w-full h-full object-contain" />
-                {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
               <div className="absolute top-0 bottom-0 w-0.5 bg-sky-400 pointer-events-none" style={{ left: `${split}%` }} />
-              {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
             <input type="range" min="0" max="100" value={split} onChange={(e) => setSplit(Number(e.target.value))} className="w-full accent-sky-500" />
-            {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
-          {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
       );
@@ -237,7 +232,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <p className="text-sm text-slate-400 mt-1">
                 {window.TIMELINE_DATA.total_days} days · {window.TIMELINE_DATA.total_messages} updates · {window.TIMELINE_DATA.total_photos} photos
               </p>
-              {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -259,7 +253,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                   Settings
                 </button>
               )}
-              {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
           </header>
@@ -272,10 +265,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                   <button onClick={() => setSummaryTab('summary')} className={`text-xs px-2.5 py-1 rounded-lg ${summaryTab === 'summary' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>Summary</button>
                   <button onClick={() => setSummaryTab('payments')} className={`text-xs px-2.5 py-1 rounded-lg ${summaryTab === 'payments' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>Payments ({(window.TIMELINE_DATA.payment_rows || []).length})</button>
                   <button onClick={() => setSummaryTab('changes')} className={`text-xs px-2.5 py-1 rounded-lg ${summaryTab === 'changes' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>Change Orders ({(window.TIMELINE_DATA.change_order_rows || []).length})</button>
-                  {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
-                {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
               {summaryTab === 'summary' ? (
@@ -317,11 +308,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                       ))}
                     </tbody>
                   </table>
-                  {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
               )}
-              {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
           ) : (<>
@@ -345,7 +334,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               {(dateFrom || dateTo) && (
                 <button onClick={() => { setDateFrom(''); setDateTo(''); }} className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300">All Dates</button>
               )}
-              {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
             <div className="flex rounded-lg border border-slate-700 overflow-hidden text-xs">
@@ -354,10 +342,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                   {label}
                 </button>
               ))}
-              {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
-            {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
 
@@ -374,15 +360,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
                           <span className="font-semibold text-emerald-400">{m.author}</span>
                           <span>{m.time}</span>
-                          {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
                         <pre className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">{m.body}</pre>
-                        {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
                     ))}
-                    {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
                 )}
@@ -400,24 +383,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                           <div className="flex items-center justify-between gap-1">
                             <span className="text-[11px] text-slate-400 truncate" title={p.name}>{p.name}</span>
                             {p.phase && <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">{p.phase}</span>}
-                            {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
                           {p.caption && <p className="text-[11px] text-slate-300 line-clamp-2 leading-snug">{p.caption}</p>}
-                          {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
-                        {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
                     ))}
-                    {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
                 )}
               </section>
             ))}
-            {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
 
@@ -430,16 +408,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </button>
                 <span>{lightbox.list[lightbox.idx].date ? `${lightbox.list[lightbox.idx].date} · ` : ''}{lightbox.list[lightbox.idx].name}</span>
                 <span className="text-slate-500">({lightbox.idx + 1} / {lightbox.list.length})</span>
-                {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
-              {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
           )}
           </>)}
 
-          {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
       );
