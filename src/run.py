@@ -31,11 +31,18 @@ def main() -> None:
         + (["--no-debug"] if args.no_debug else [])
     )
 
-    if args.mode in ("all", "sync"):
-        run_step("sync_portal.py", sync_args)
-    if args.mode in ("all", "analyze"):
-        run_step("analyze_photos.py", analyze_args)
-    run_step("build_timeline.py", [])
+    try:
+        if args.mode in ("all", "sync"):
+            run_step("sync_portal.py", sync_args)
+        if args.mode in ("all", "analyze"):
+            run_step("analyze_photos.py", analyze_args)
+        run_step("build_timeline.py", [])
+    except Exception as exc:
+        import json
+        pf = SRC_DIR.parent / "dist" / "progress.json"
+        pf.parent.mkdir(parents=True, exist_ok=True)
+        pf.write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": f"Error: {exc}"}), encoding="utf-8")
+        raise
 
 
 if __name__ == "__main__":
