@@ -21,7 +21,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: cd frontend && npm ci && npm run build
-      - run: mkdir -p dist/timeline/assets dist/timeline/docs/images && cp docs/images/timeline_overview.png dist/timeline/assets/demo_overview.png && cp docs/images/* dist/timeline/docs/images/ && cp README.md dist/timeline/README.md
+      - run: mkdir -p dist/timeline/docs/images && cp -r demo/* dist/timeline/ && cp docs/images/* dist/timeline/docs/images/ && cp README.md dist/timeline/README.md
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/timeline
