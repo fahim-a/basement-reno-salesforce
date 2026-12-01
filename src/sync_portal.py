@@ -9,6 +9,7 @@ Chatter messages (named by date/time and author), and full-size Chatter photos
 import hashlib
 import os
 import re
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urljoin

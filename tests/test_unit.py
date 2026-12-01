@@ -2,7 +2,9 @@ import io
 import json
 import sys
 import tempfile
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -190,6 +192,83 @@ class TestRunPipeline(unittest.TestCase):
             prog = json.loads((Path(tmp) / "dist" / "progress.json").read_text(encoding="utf-8"))
             self.assertEqual(prog["stage"], "idle")
             self.assertIn("Error: boom", prog["detail"])
+
+
+class TestSyncPortalFixture(unittest.TestCase):
+    def test_sync_portal_against_local_html_fixture(self):
+        img_buf = io.BytesIO()
+        Image.new("RGB", (120, 120), color=(80, 120, 160)).save(img_buf, format="JPEG")
+        # Pad >5000 bytes so sync_portal's len(data) < 5000 filter keeps it
+        jpeg_bytes = img_buf.getvalue() + (b"\x00" * 5200)
+
+        class SFHandler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                if self.path == "/login":
+                    html = '<form action="/portal"><input type="email" name="username"/><input type="password" name="pw"/><button type="submit">Log in</button></form>'
+                elif self.path.startswith("/portal"):
+                    html = '''
+                    <a href="/group">My Group</a>
+                    <table><tr><td>Contract Total</td><td>$45,000.00</td></tr></table>
+                    '''
+                elif self.path == "/group":
+                    html = '''
+                    <div class="forceChatterFeedItem" data-feed-item-id="0D5TEST0001">
+                      <a class="cuf-actorLink">Site Supervisor</a>
+                      <a class="cuf-timestamp">Today at 10:04 AM</a>
+                      <div class="cuf-body">Site Visit - Framing complete.</div>
+                    </div>
+                    <div class="forceChatterFeedItem" data-feed-item-id="0D5TEST0002">
+                      <a class="cuf-actorLink">Site Supervisor</a>
+                      <a class="cuf-timestamp">Today at 10:01 AM</a>
+                      <div class="cuf-body">Site Supervisor posted a file. IMG_0001</div>
+                      <a href="/sfc/servlet.shepherd/version/download/068TEST001">Download jpeg</a>
+                    </div>
+                    '''
+                elif self.path.startswith("/sfc/"):
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Content-Disposition", 'attachment; filename="IMG_0001.jpg"')
+                    self.end_headers()
+                    self.wfile.write(jpeg_bytes)
+                    return
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.end_headers()
+                self.wfile.write(html.encode("utf-8"))
+
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), SFHandler)
+        port = httpd.server_address[1]
+        t = threading.Thread(target=httpd.serve_forever, daemon=True)
+        t.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                dist = Path(tmp) / "dist"
+                today = dist / "raw_downloads"
+                photos = today / "photos"
+                with patch.object(sync_portal, "DIST_DIR", dist), \
+                     patch.object(sync_portal, "TODAY_DIR", today), \
+                     patch.object(sync_portal, "PHOTOS_DIR", photos), \
+                     patch.object(sync_portal, "LOGIN_URL", f"http://127.0.0.1:{port}/login"), \
+                     patch.object(sync_portal, "USERNAME", "demo@example.com"), \
+                     patch.object(sync_portal, "PASSWORD", "secret"), \
+                     patch.object(sys, "argv", ["sync_portal.py", "--no-debug"]):
+                    sync_portal.main()
+                self.assertTrue((today / "account_summary.json").exists())
+                msgs = list((today / "messages").glob("*.txt"))
+                self.assertEqual(len(msgs), 1)
+                self.assertIn("Framing complete.", msgs[0].read_text(encoding="utf-8"))
+                dl_photos = list(photos.glob("*.jpg"))
+                self.assertEqual(len(dl_photos), 1)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
 
 
 if __name__ == "__main__":
