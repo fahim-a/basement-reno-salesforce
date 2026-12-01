@@ -16,7 +16,7 @@ window.TIMELINE_DATA = {
     {
       date: "2026-11-27",
       messages: [
-        { author: "Site Supervisor", timestamp: "2026-11-27 11:14 AM", text: "Site Visit - November 27, 2026\n\nDrywall Skim Coat = In Progress;\nPrime = Monday;\nPrime Check = Tuesday" }
+        { author: "Site Supervisor", timestamp: "2026-11-27 11:14 AM", body: "Site Visit - November 27, 2026\n\nDrywall Skim Coat = In Progress;\nPrime = Monday;\nPrime Check = Tuesday" }
       ],
       photos: [
         { name: "timeline_overview.png", rel: "assets/demo_overview.png", phase: "Drywall", room: "Main Rec Room", caption: "Drywall skim coat in progress ahead of priming." }
@@ -25,7 +25,7 @@ window.TIMELINE_DATA = {
     {
       date: "2026-11-30",
       messages: [
-        { author: "Site Supervisor", timestamp: "2026-11-30 10:08 AM", text: "Site Visit - November 30, 2026\n\nPrime = In Progress;\nWaterproofing & Tiling = Today;\nFurr out Shower Wall & Finish w/ Drywall Prime = This Week" }
+        { author: "Site Supervisor", timestamp: "2026-11-30 10:08 AM", body: "Site Visit - November 30, 2026\n\nPrime = In Progress;\nWaterproofing & Tiling = Today;\nFurr out Shower Wall & Finish w/ Drywall Prime = This Week" }
       ],
       photos: []
     }
