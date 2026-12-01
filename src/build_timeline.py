@@ -53,7 +53,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white">Before / After Comparison</h3>
               <button onClick={onClose} className="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
-              {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
         </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -416,6 +415,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           </>)}
 
 
+          {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
         </div>
       );
     }
