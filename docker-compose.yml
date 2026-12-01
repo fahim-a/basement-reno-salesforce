@@ -29,3 +29,6 @@ services:
       - OLLAMA_MODEL=qwen3-vl:2b
     volumes:
       - /mnt/cache/appdata/basement-reno/dist:/app/dist
+    labels:
+      net.unraid.docker.webui: "http://[IP]:[PORT:8090]/"
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/fahim-a/basement-reno-salesforce/main/docs/images/icon.svg"
