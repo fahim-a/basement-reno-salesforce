@@ -1,13 +1,23 @@
 services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: basement-reno-ollama
+    restart: unless-stopped
+    volumes:
+      - /mnt/cache/appdata/basement-reno/ollama:/root/.ollama
+
   basement-reno:
     build: .
     container_name: basement-reno
     restart: unless-stopped
+    depends_on:
+      - ollama
     ports:
       - "8090:8090"
     env_file:
       - .env
     environment:
-      - OLLAMA_URL=http://10.10.1.100:11434/api/generate
+      - OLLAMA_URL=http://ollama:11434/api/generate
+      - OLLAMA_MODEL=qwen3-vl:2b
     volumes:
       - /mnt/cache/appdata/basement-reno/dist:/app/dist
