@@ -233,7 +233,7 @@ def main() -> None:
         saved_msgs = 0
         for idx, post in enumerate(posts, start=1):
             lower_text = post["text"].lower()
-            if "download jpeg" in lower_text or "download jpg" in lower_text or "download png" in lower_text:
+            if ("download jpeg" in lower_text or "download jpg" in lower_text or "download png" in lower_text) and len(lower_text) < 180 and "site visit" not in lower_text and "schedule" not in lower_text:
                 logging.debug("[TEXT %d/%d] Skipping photo-wrapper post (%s)", idx, len(posts), post["author"])
                 continue
             pid = post["id"] or hashlib.sha1(f"{post['author']}|{post['ts']}|{post['text'][:80]}".encode("utf-8")).hexdigest()[:16]
