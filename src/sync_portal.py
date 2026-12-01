@@ -182,17 +182,13 @@ def main() -> None:
         print(f"Saved account_summary.json ({len(acct['summary_rows'])} summary, {len(acct['payment_rows'])} payments, {len(acct['change_order_rows'])} change orders)")
         _progress("Scraping Chatter messages...")
 
-        # 2. Navigate to Chatter tab
-        chatter_tab = page.locator("a:has-text('Chatter'), span:has-text('Chatter')").first
-        chatter_tab.click()
+        # 2. Navigate to My Group tab (falls back to Chatter)
+        feed_tab = page.locator("a:has-text('My Group'), span:has-text('My Group')").first
+        if feed_tab.count() == 0:
+            feed_tab = page.locator("a:has-text('Chatter'), span:has-text('Chatter')").first
+        feed_tab.click()
         page.wait_for_load_state("networkidle", timeout=60000)
         page.wait_for_timeout(3000)
-
-        group_link = page.locator("a:has-text('Percheron 288')").first
-        if group_link.count() > 0:
-            group_link.click()
-            page.wait_for_load_state("networkidle", timeout=60000)
-            page.wait_for_timeout(3000)
 
         # Keep scrolling and clicking "Show more" until the full Chatter history loads
         misses = 0
