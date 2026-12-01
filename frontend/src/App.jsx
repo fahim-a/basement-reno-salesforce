@@ -111,6 +111,17 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
       '2026-11-30 10:10:12,190 [DEBUG] END analyze_photos: {"model": "qwen3-vl:2b", "total_analyzed": 4, "elapsed_seconds": 6.4, "total_tokens": 1840}',
     ]));
   useEffect(() => {
+    if (!serverOk || !cfg.OLLAMA_URL.trim()) return;
+    setOllamaOk(null);
+    const t = setTimeout(() => {
+      fetch('/api/ollama?url=' + encodeURIComponent(cfg.OLLAMA_URL.trim()))
+        .then(r => r.json())
+        .then(d => { setOllamaOk(!!d.ok); setInstalledModels(d.models || []); })
+        .catch(() => { setOllamaOk(false); setInstalledModels([]); });
+    }, 400);
+    return () => clearTimeout(t);
+  }, [cfg.OLLAMA_URL, serverOk]);
+  useEffect(() => {
     if (!showLogs) return;
     fetchLogs();
     const t = setInterval(fetchLogs, 2000);
@@ -133,7 +144,6 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
   const hasPortalCfg = !!(cfg.SF_LOGIN_URL.trim() && cfg.SF_USERNAME.trim() && cfg.SF_PASSWORD.trim());
   useEffect(() => {
     fetch('/api/settings').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(d => { setServerOk(true); setLastSynced(d._last_synced || null); setLastAnalyzed(d._last_analyzed || null); const { _last_synced, _last_analyzed, ...rest } = d; const merged = { ...defCfg, ...rest }; setCfg(merged); setInitialCfg(merged); }).catch(() => setServerOk(false));
-    fetch('/api/ollama').then(r => r.json()).then(d => { setOllamaOk(!!d.ok); setInstalledModels(d.models || []); }).catch(() => setOllamaOk(false));
     fetch('/api/progress').then(r => r.json()).then(p => {
       if (p && p.stage && p.stage !== 'idle') {
         setCfgMsg(p.total ? `${p.detail || p.stage}: ${p.done} of ${p.total}...` : (p.detail || 'Sync in progress...'));
@@ -275,7 +285,8 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
             <label className="block" title="2b/4b: fast on CPU or iGPU (~2-3GB). 8b: sharper tools/surfaces (8GB+ VRAM). 27b/32b: highest detail (24GB+ VRAM).">
               <span className="text-slate-300">Vision Model</span>
               <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
-                {[
+                {(() => {
+                  const presets = [
                   ['qwen3-vl:2b', 'qwen3-vl:2b (Fast / CPU & iGPU)', '2B params (~1.9 GB) — Fast on CPU/iGPU, good for basic phase & room tagging.'],
                   ['qwen3-vl:4b', 'qwen3-vl:4b (Balanced)', '4B params (~3.3 GB) — Balanced speed and detail on 4–6 GB VRAM or CPU.'],
                   ['minicpm-v', 'minicpm-v (Fast / Labels & Text)', '8B params (~5.5 GB) — Fast and sharp at reading labels/text on materials and tools.'],
@@ -285,14 +296,19 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
                   ['mistral-small3.1:24b', 'mistral-small3.1:24b (JSON & Vision / 24GB VRAM)', '24B params (~15 GB) — Strong vision + reliable structured JSON output (24 GB VRAM).'],
                   ['gemma3:27b', 'gemma3:27b (High-detail / 24GB+ VRAM)', '27B params (~17 GB) — High-detail architectural & construction captions (24 GB+ VRAM).'],
                   ['qwen3-vl:32b', 'qwen3-vl:32b (Max detail / 24GB+ VRAM)', '32B params (~20 GB) — Maximum visual detail and reasoning (24 GB+ VRAM).'],
-                ].map(([val, label, info]) => {
+                ];
+                const extras = installedModels
+                  .filter(m => !presets.some(([v]) => m === v || m.startsWith(v + ':')))
+                  .map(m => [m, `${m} (Installed)`, 'Installed on this Ollama server.']);
+                return [...presets, ...extras].map(([val, label, info]) => {
                   const has = installedModels.some(m => m === val || m.startsWith(val + ':'));
                   const isActive = cfg.OLLAMA_MODEL === val;
                   const prefix = isActive ? '▸ ' : has ? '● ' : '○ ';
                   const color = isActive ? '#34d399' : has ? '#38bdf8' : '#fb7185';
                   const status = isActive ? 'Active' : has ? 'Installed' : 'Not installed (auto-pulls on analyze)';
                   return <option key={val} value={val} title={`${info} [${status}]`} style={{ color, backgroundColor: '#020617' }}>{prefix}{label}</option>;
-                })}
+                });
+              })()}
               </select>
             </label>
             <label className="block" title="Ollama /api/generate endpoint (e.g. http://localhost:11434/api/generate locally, or http://ollama:11434/api/generate in Docker)">

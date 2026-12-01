@@ -65,10 +65,11 @@ class Handler(SimpleHTTPRequestHandler):
             res["_last_synced"] = datetime.fromtimestamp(sync_f.stat().st_mtime, tz=timezone.utc).isoformat() if sync_f.exists() else None
             res["_last_analyzed"] = datetime.fromtimestamp(ana_f.stat().st_mtime, tz=timezone.utc).isoformat() if ana_f.exists() else None
             return self._json(200, res)
-        if self.path == "/api/ollama":
-            import urllib.request
+        if self.path == "/api/ollama" or self.path.startswith("/api/ollama?"):
+            import urllib.request, urllib.parse
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             vals = dotenv_values(ENV_FILE) if ENV_FILE.exists() else {}
-            url = vals.get("OLLAMA_URL") or os.getenv("OLLAMA_URL") or DEFAULTS["OLLAMA_URL"]
+            url = (qs.get("url", [""])[0] or "").strip() or vals.get("OLLAMA_URL") or os.getenv("OLLAMA_URL") or DEFAULTS["OLLAMA_URL"]
             base = url.rsplit("/api/", 1)[0]
             try:
                 with urllib.request.urlopen(f"{base}/api/tags", timeout=2) as r:
