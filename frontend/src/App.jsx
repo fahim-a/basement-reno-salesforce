@@ -278,9 +278,12 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
           <div className="space-y-3 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">AI Photo Analysis</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${ollamaOk === true ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : ollamaOk === false ? 'bg-rose-950 text-rose-400 border-rose-800/60' : 'bg-slate-900 text-slate-400 border-slate-700'}`}>
-                Ollama: {ollamaOk === true ? 'Online' : ollamaOk === false ? 'Offline' : 'Checking...'}
-              </span>
+              <div className="flex items-center gap-2">
+                <a href="https://github.com/ollama/ollama/blob/main/docs/api.md" target="_blank" rel="noreferrer" className="text-[11px] text-slate-400 hover:text-sky-400 underline">Docs &#8599;</a>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${ollamaOk === true ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : ollamaOk === false ? 'bg-rose-950 text-rose-400 border-rose-800/60' : 'bg-slate-900 text-slate-400 border-slate-700'}`}>
+                  Ollama: {ollamaOk === true ? 'Online' : ollamaOk === false ? 'Offline' : 'Checking...'}
+                </span>
+              </div>
             </div>
             <label className="block" title="2b/4b: fast on CPU or iGPU (~2-3GB). 8b: sharper tools/surfaces (8GB+ VRAM). 27b/32b: highest detail (24GB+ VRAM).">
               <span className="text-slate-300">Vision Model</span>
@@ -316,15 +319,15 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
               <input type="text" value={cfg.OLLAMA_URL} onChange={e => setCfg({ ...cfg, OLLAMA_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
             </label>
             <div className="grid grid-cols-3 gap-2">
-              <label className="block" title="Concurrent Ollama analysis workers (ANALYZE_WORKERS)">
+              <label className="block" title="Concurrent photo analysis threads (ANALYZE_WORKERS). Match OLLAMA_NUM_PARALLEL on your server (default 2). Higher values speed up batching if VRAM allows, but can cause OOM/queueing.">
                 <span className="text-slate-300">Workers</span>
                 <input type="number" min="1" max="8" value={cfg.ANALYZE_WORKERS} onChange={e => setCfg({ ...cfg, ANALYZE_WORKERS: e.target.value })} className="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
               </label>
-              <label className="block" title="Max pixel dimension before sending to Ollama (MAX_IMAGE_DIM)">
+              <label className="block" title="Max image width/height in pixels before base64-encoding for Ollama (MAX_IMAGE_DIM, default 1024). Lower (e.g. 768) reduces vision tokens and latency; higher (e.g. 1536) preserves fine text/tool detail.">
                 <span className="text-slate-300">Max Dim</span>
                 <input type="number" min="256" max="4096" step="128" value={cfg.MAX_IMAGE_DIM} onChange={e => setCfg({ ...cfg, MAX_IMAGE_DIM: e.target.value })} className="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
               </label>
-              <label className="block" title="Ollama sampling temperature (OLLAMA_TEMPERATURE)">
+              <label className="block" title="Ollama sampling temperature (options.temperature, 0.0–1.0, default 0.1). Lower values make JSON phase/room tags and captions more deterministic and factual; higher values increase creativity.">
                 <span className="text-slate-300">Temp</span>
                 <input type="number" min="0" max="1" step="0.05" value={cfg.OLLAMA_TEMPERATURE} onChange={e => setCfg({ ...cfg, OLLAMA_TEMPERATURE: e.target.value })} className="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
               </label>
