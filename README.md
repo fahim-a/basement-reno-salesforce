@@ -40,10 +40,9 @@ python src/build_timeline.py
 ```
 
 ### 4. Docker / Unraid Deployment (6-Hour Auto-Sync + LAN Hosting)
-`Dockerfile` and `docker-compose.yml` run the full stack (`basement-reno` + `ollama`), serve `dist/timeline/` on port `8090`, and run `python src/run.py` every 6 hours:
+`Dockerfile` and `docker-compose.yml` run the full stack (`basement-reno` + `ollama`, auto-pulling `qwen3-vl:2b` on startup), serve `dist/timeline/` on port `8090`, and run `python src/run.py` every 6 hours:
 ```bash
 docker compose up -d
-docker exec basement-reno-ollama ollama pull qwen3-vl:2b
 ```
 Then open `http://<SERVER-IP>:8090` on your LAN.
 

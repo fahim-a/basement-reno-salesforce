@@ -3,6 +3,7 @@ services:
     image: ollama/ollama:latest
     container_name: basement-reno-ollama
     restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull qwen3-vl:2b; wait"]
     volumes:
       - /mnt/cache/appdata/basement-reno/ollama:/root/.ollama
 
