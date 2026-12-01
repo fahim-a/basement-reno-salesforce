@@ -12,6 +12,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY --from=frontend-builder /dist/timeline ./dist/timeline
+COPY README.md ./
 COPY src/ ./src/
 EXPOSE 8090
 

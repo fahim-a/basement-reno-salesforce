@@ -42,6 +42,17 @@ class Handler(SimpleHTTPRequestHandler):
             lf = BASE_DIR / "dist" / "debug.log"
             lines = lf.read_text(encoding="utf-8", errors="replace").splitlines()[-150:] if lf.exists() else []
             return self._json(200, {"lines": lines})
+        if self.path == "/api/readme":
+            rf = BASE_DIR / "README.md"
+            return self._json(200, {"markdown": rf.read_text(encoding="utf-8") if rf.exists() else ""})
+        if self.path.startswith("/docs/images/"):
+            img = BASE_DIR / self.path.lstrip("/")
+            if img.is_file():
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png" if img.suffix == ".png" else "image/jpeg")
+                self.end_headers()
+                self.wfile.write(img.read_bytes())
+                return
         if self.path == "/api/settings":
             vals = dotenv_values(ENV_FILE) if ENV_FILE.exists() else {}
             return self._json(200, {k: vals.get(k) or os.getenv(k) or DEFAULTS.get(k, "") for k in KEYS})
@@ -68,6 +79,17 @@ class Handler(SimpleHTTPRequestHandler):
             lf = BASE_DIR / "dist" / "debug.log"
             lines = lf.read_text(encoding="utf-8", errors="replace").splitlines()[-150:] if lf.exists() else []
             return self._json(200, {"lines": lines})
+        if self.path == "/api/readme":
+            rf = BASE_DIR / "README.md"
+            return self._json(200, {"markdown": rf.read_text(encoding="utf-8") if rf.exists() else ""})
+        if self.path.startswith("/docs/images/"):
+            img = BASE_DIR / self.path.lstrip("/")
+            if img.is_file():
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png" if img.suffix == ".png" else "image/jpeg")
+                self.end_headers()
+                self.wfile.write(img.read_bytes())
+                return
         if self.path == "/api/settings":
             length = int(self.headers.get("Content-Length", "0"))
             data = json.loads(self.rfile.read(length) or b"{}")

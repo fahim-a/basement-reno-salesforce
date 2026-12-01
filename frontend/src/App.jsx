@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { marked } from 'marked';
+import { jsPDF } from 'jspdf';
 
     function BeforeAfterModal({ photos, onClose }) {
       const [leftIdx, setLeftIdx] = useState(0);
@@ -330,6 +332,26 @@ import React, { useState, useMemo, useEffect } from 'react';
       );
     });
 
+    const HelpModal = React.memo(function HelpModal({ onClose }) {
+      const [html, setHtml] = useState('<p class="text-slate-400">Loading README.md...</p>');
+      useEffect(() => {
+        fetch('/api/readme').then(r => r.json()).then(d => {
+          setHtml(d.markdown ? marked.parse(d.markdown) : '<p class="text-slate-400">README.md not found.</p>');
+        }).catch(() => setHtml('<p class="text-rose-400">Failed to load README.md (requires src/server.py).</p>'));
+      }, []);
+      return (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+          <div className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-3 border-b border-slate-800">
+              <span className="text-base font-bold text-white">Help &amp; Documentation (README.md)</span>
+              <button onClick={onClose} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">Close</button>
+            </div>
+            <div className="p-6 overflow-y-auto text-sm text-slate-200 space-y-3 [&_h1]:text-xl [&_h1]:font-bold [&_h1]:text-white [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-sky-400 [&_h2]:pt-2 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-emerald-400 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-slate-950 [&_code]:text-sky-300 [&_pre]:p-3 [&_pre]:rounded-xl [&_pre]:bg-slate-950 [&_pre]:overflow-x-auto [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_a]:text-sky-400 [&_a]:underline [&_img]:rounded-xl [&_img]:border [&_img]:border-slate-800" dangerouslySetInnerHTML={{ __html: html }} />
+          </div>
+        </div>
+      );
+    });
+
     export default function App() {
       const days = window.TIMELINE_DATA.days;
       const [newestFirst, setNewestFirst] = useState(true);
@@ -343,6 +365,90 @@ import React, { useState, useMemo, useEffect } from 'react';
       const [showSummary, setShowSummary] = useState(false);
       const [summaryTab, setSummaryTab] = useState('summary');
       const [showSettings, setShowSettings] = useState(false);
+      const [showHelp, setShowHelp] = useState(false);
+      const [exportingPdf, setExportingPdf] = useState(false);
+      const [exportStatus, setExportStatus] = useState('');
+
+      const exportPdf = async () => {
+        if (exportingPdf) return;
+        setExportingPdf(true);
+        try {
+          const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+          const pw = doc.internal.pageSize.getWidth();
+          const ph = doc.internal.pageSize.getHeight();
+          let y = 15;
+          const checkPage = (need = 12) => { if (y + need > ph - 12) { doc.addPage(); y = 15; } };
+          const toThumb = (src) => new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              const w = 220, h = Math.round((img.height / img.width) * w);
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve({ data: c.toDataURL('image/jpeg', 0.65), ratio: h / w });
+            };
+            img.onerror = () => resolve(null);
+            img.src = src;
+          });
+
+          doc.setFontSize(16);
+          doc.text('Basement Renovation Timeline', 14, y);
+          y += 7;
+          doc.setFontSize(9);
+          doc.setTextColor(100);
+          doc.text(`${days.length} days · ${window.TIMELINE_DATA.total_messages} messages · ${window.TIMELINE_DATA.total_photos} photos`, 14, y);
+          doc.setTextColor(0);
+          y += 8;
+
+          for (let di = 0; di < days.length; di++) {
+            const d = days[di];
+            setExportStatus(`Exporting PDF: ${d.date} (${di + 1}/${days.length})...`);
+            checkPage(16);
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text(d.date, 14, y);
+            y += 5;
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(9);
+
+            for (const m of d.messages || []) {
+              const lines = doc.splitTextToSize(`${m.author ? m.author + ': ' : ''}${m.text || ''}`, pw - 28);
+              checkPage(lines.length * 4 + 3);
+              doc.text(lines, 14, y);
+              y += lines.length * 4 + 2;
+            }
+
+            const photos = d.photos || [];
+            const cols = 3, gap = 4, thumbW = (pw - 28 - gap * (cols - 1)) / cols;
+            for (let i = 0; i < photos.length; i += cols) {
+              const row = photos.slice(i, i + cols);
+              const thumbs = await Promise.all(row.map(p => toThumb(p.rel)));
+              const maxH = Math.max(28, ...thumbs.map(t => t ? Math.min(42, thumbW * t.ratio) : 28));
+              checkPage(maxH + 10);
+              row.forEach((p, idx) => {
+                const x = 14 + idx * (thumbW + gap);
+                const t = thumbs[idx];
+                if (t) {
+                  const maxThumbH = 42;
+                  let drawW = thumbW, drawH = thumbW * t.ratio;
+                  if (drawH > maxThumbH) { drawH = maxThumbH; drawW = maxThumbH / t.ratio; }
+                  doc.addImage(t.data, 'JPEG', x, y, drawW, drawH);
+                }
+                doc.setFontSize(7);
+                const cap = doc.splitTextToSize((p.phase ? `[${p.phase}] ` : '') + (p.caption || p.name), thumbW).slice(0, 2);
+                doc.text(cap, x, y + maxH + 3);
+              });
+              y += maxH + 10;
+            }
+            y += 4;
+          }
+          doc.save('basement-renovation-timeline.pdf');
+        } finally {
+          setExportingPdf(false);
+          setExportStatus('');
+        }
+      };
       const isHttp = window.location.protocol.startsWith('http');
       const [showCompare, setShowCompare] = useState(false);
 
@@ -437,14 +543,28 @@ import React, { useState, useMemo, useEffect } from 'react';
                 Order: {newestFirst ? 'Newest First' : 'Oldest First'}
               </button>
               {isHttp && (
-                <button onClick={() => setShowSettings(true)} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
-                  Settings
-                </button>
+                <div className="flex gap-2 no-print">
+                  <button onClick={exportPdf} disabled={exportingPdf} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition disabled:opacity-50">
+                    {exportingPdf ? 'Exporting...' : 'Export PDF'}
+                  </button>
+                  <button onClick={() => setShowHelp(true)} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+                    Help
+                  </button>
+                  <button onClick={() => setShowSettings(true)} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+                    Settings
+                  </button>
+                </div>
               )}
 
         </div>
           </header>
           {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
+          {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
+          {exportStatus && (
+            <div className="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-xl bg-slate-900 border border-sky-700/60 text-xs text-sky-300 shadow-xl">
+              {exportStatus}
+            </div>
+          )}
 
           {showSummary ? (
             <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">

@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+@media print {
+  body { background: #ffffff !important; color: #0f172a !important; }
+  .no-print { display: none !important; }
+  img { max-height: 110px !important; width: auto !important; object-fit: cover !important; }
+}
