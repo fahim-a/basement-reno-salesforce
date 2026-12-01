@@ -647,7 +647,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
 def main() -> None:
     if TIMELINE_DIR.exists():
-        shutil.rmtree(TIMELINE_DIR)
+        for d in TIMELINE_DIR.iterdir():
+            if d.is_dir() and len(d.name) == 10 and d.name[4] == "-" and d.name[7] == "-":
+                shutil.rmtree(d)
     TIMELINE_DIR.mkdir(parents=True, exist_ok=True)
     icon_src = BASE_DIR / "docs" / "images" / "icon.svg"
     if icon_src.exists():
