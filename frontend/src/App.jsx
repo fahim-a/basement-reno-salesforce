@@ -353,13 +353,16 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
         )}
         <div className="flex items-center justify-between gap-2 pt-2">
           <div className="flex gap-2">
-            <button onClick={() => setShowHistory(v => !v)} className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+            <button onClick={() => setShowHistory(v => !v)} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               History ({history.length})
             </button>
-            <button onClick={() => { const next = !showLogs; setShowLogs(next); if (next) fetchLogs(); }} className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+            <button onClick={() => { const next = !showLogs; setShowLogs(next); if (next) fetchLogs(); }} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
               Debug Log
             </button>
-            <button disabled={!serverOk} onClick={resetAllData} title={!serverOk ? 'Requires src/server.py' : 'Clear all downloaded data'} className="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/60 text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed">
+            <button disabled={!serverOk} onClick={resetAllData} title={!serverOk ? 'Requires src/server.py' : 'Clear all downloaded data'} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/60 text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
               Reset Data
             </button>
           </div>
