@@ -196,7 +196,12 @@ import { jsPDF } from 'jspdf';
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-3 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Portal Sync</div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Portal Sync</span>
+                  <button disabled={isSyncing || !hasPortalCfg} onClick={() => (isDirty ? save(true, 'sync', {}) : refreshData('sync', {}))} title={!hasPortalCfg ? 'Enter Salesforce Portal URL, Username, and Password first' : 'Sync Chatter posts & photos'} className="px-2 py-0.5 rounded text-[11px] font-medium bg-sky-700 hover:bg-sky-600 text-white disabled:opacity-40 disabled:cursor-not-allowed">
+                    Sync Portal
+                  </button>
+                </div>
                 <label className="block" title="Experience Cloud login URL for your contractor portal">
                   <span className="text-slate-300">Salesforce Portal Login URL</span>
                   <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
@@ -213,9 +218,14 @@ import { jsPDF } from 'jspdf';
               <div className="space-y-3 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">AI Photo Analysis</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${ollamaOk === true ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : ollamaOk === false ? 'bg-rose-950 text-rose-400 border-rose-800/60' : 'bg-slate-900 text-slate-400 border-slate-700'}`}>
-                    Ollama: {ollamaOk === true ? 'Online' : ollamaOk === false ? 'Offline' : 'Checking...'}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${ollamaOk === true ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : ollamaOk === false ? 'bg-rose-950 text-rose-400 border-rose-800/60' : 'bg-slate-900 text-slate-400 border-slate-700'}`}>
+                      Ollama: {ollamaOk === true ? 'Online' : ollamaOk === false ? 'Offline' : 'Checking...'}
+                    </span>
+                    <button disabled={isSyncing || ollamaOk === false} onClick={() => (isDirty ? save(true, 'analyze', {}) : refreshData('analyze', {}))} title={ollamaOk === false ? 'Ollama is offline' : 'Analyze pending photos'} className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-700 hover:bg-emerald-600 text-white disabled:opacity-40 disabled:cursor-not-allowed">
+                      Analyze
+                    </button>
+                  </div>
                 </div>
                 <label className="block" title="2b/4b: fast on CPU or iGPU (~2-3GB). 8b: sharper tools/surfaces (8GB+ VRAM). 27b/32b: highest detail (24GB+ VRAM).">
                   <span className="text-slate-300">Vision Model</span>
