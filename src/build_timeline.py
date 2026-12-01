@@ -536,6 +536,7 @@ def main() -> None:
     }
     html = HTML_TEMPLATE.replace("__TIMELINE_JSON__", json.dumps(payload))
     (TIMELINE_DIR / "index.html").write_text(html, encoding="utf-8")
+    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": "Complete"}), encoding="utf-8")
     import logging
     logging.basicConfig(
         level=logging.DEBUG,

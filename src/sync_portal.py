@@ -322,9 +322,11 @@ def main() -> None:
             return idx, item, abs_url, photo_id, author, ts, r.headers, r.content
 
         print(f"Batch-downloading {len(pending_items)} photos (8 workers)...")
+        (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "sync", "done": 0, "total": len(pending_items), "detail": "Downloading photos..."}), encoding="utf-8")
         with ThreadPoolExecutor(max_workers=8) as pool:
             futs = [pool.submit(_fetch_photo, e) for e in pending_items]
-            for fut in as_completed(futs):
+            for done_cnt, fut in enumerate(as_completed(futs), start=1):
+                (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "sync", "done": done_cnt, "total": len(pending_items), "detail": "Downloading photos..."}), encoding="utf-8")
                 try:
                     idx, item, abs_url, photo_id, author, ts, hdrs, data = fut.result()
                     ctype = hdrs.get("content-type", "").lower()

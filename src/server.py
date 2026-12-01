@@ -59,6 +59,9 @@ class Handler(SimpleHTTPRequestHandler):
             ENV_FILE.write_text("\n".join(f"{k}={v}" for k, v in vals.items() if v is not None) + "\n", encoding="utf-8")
             return self._json(200, {"ok": True})
         if self.path == "/api/sync":
+            pf = BASE_DIR / "dist" / "progress.json"
+            pf.parent.mkdir(parents=True, exist_ok=True)
+            pf.write_text(json.dumps({"stage": "sync", "done": 0, "total": 0, "detail": "Logging into Salesforce..."}), encoding="utf-8")
             subprocess.Popen([sys.executable, str(BASE_DIR / "src" / "run.py")])
             return self._json(202, {"started": True})
         self._json(404, {"error": "Not found"})
