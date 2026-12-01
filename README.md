@@ -54,9 +54,9 @@ Copy `.env.example` to `.env` and fill in your credentials:
 - `SF_USERNAME` / `SF_PASSWORD` — Portal credentials.
 
 ### Vision Analyzer (`src/analyze_photos.py`)
-- `MODEL` (default `"qwen3-vl:4b"`) — Ollama vision model name.
+- `MODEL` (default `"qwen3-vl:8b"`) — Ollama vision model name.
 - `OLLAMA_URL` (default `"http://localhost:11434/api/generate"`) — Local Ollama endpoint.
-- `MAX_IMAGE_DIM` (default `768`) — Max pixel dimension for in-memory JPEG resizing before inference.
+- `MAX_IMAGE_DIM` (default `1024`) — Max pixel dimension for in-memory JPEG resizing before inference.
 - `WORKERS` (default `4`) — Concurrent `ThreadPoolExecutor` worker count.
 
 ## Screenshots

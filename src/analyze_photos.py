@@ -8,6 +8,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
 from pathlib import Path
 
 import requests
@@ -17,9 +18,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DIST_DIR = BASE_DIR / "dist"
 PHOTOS_DIR = DIST_DIR / "raw_downloads" / "photos"
 META_FILE = DIST_DIR / "photo_metadata.json"
-MODEL = "qwen3-vl:4b"
+MODEL = "qwen3-vl:8b"
 OLLAMA_URL = "http://localhost:11434/api/generate"
-MAX_IMAGE_DIM = 768
+MAX_IMAGE_DIM = 1024
 WORKERS = 4
 
 PROMPT = (
@@ -27,7 +28,13 @@ PROMPT = (
     "Return ONLY valid JSON with keys: "
     '"phase" (one of: Framing, Electrical, Plumbing, HVAC, Insulation, Drywall, Mudding, Sanding, Painting, Flooring, Finished, Other), '
     '"room" (short label like Rec Room, Bathroom, Utility Room, Stairs, Hallway, Unknown), '
-    '"caption" (concise 1-sentence description of what is visible).'
+    '"caption" (concise 1-sentence description of what is visible). '
+    "Visual cues: Framing (bare studs/plates), Electrical (Romex wires/outlet boxes/panel), "
+    "Plumbing (PEX/ABS/copper pipes), HVAC (metal/flex ducts/furnace), "
+    "Insulation (fiberglass batts/spray foam/poly vapor barrier), Drywall (hung sheets/screws), "
+    "Mudding/Sanding (taping knife/mud pan/joint compound/sanding pole), "
+    "Painting (paint roller/tray/painter's tape/primer), Flooring (OSB/DriCore/LVP/tile/floor paper), "
+    "Finished (trim/doors/fixtures/outlet covers)."
 )
 
 
@@ -43,12 +50,37 @@ def encode_image(path: Path, max_dim: int | None) -> str:
         return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def analyze_one(path: Path, max_dim: int | None) -> tuple[str, dict]:
+def load_chatter_by_date() -> dict[str, str]:
+    msg_dir = DIST_DIR / "raw_downloads" / "messages"
+    by_date: dict[str, list[str]] = {}
+    if not msg_dir.exists():
+        return {}
+    for f in sorted(msg_dir.glob("*.txt")):
+        txt = f.read_text(encoding="utf-8", errors="ignore")
+        date_str = f.name[:10] if len(f.name) >= 10 and f.name[4] == "-" else ""
+        body = txt.split("\n\n", 1)[1].strip() if "\n\n" in txt else txt.strip()
+        if date_str and body:
+            by_date.setdefault(date_str, []).append(body[:200])
+    return {d: " | ".join(v) for d, v in by_date.items()}
+
+
+def build_prompt(path: Path, chatter: dict[str, str]) -> str:
+    day = datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d")
+    note = chatter.get(day, "")
+    if not note:
+        prior = [d for d in sorted(chatter.keys(), reverse=True) if d <= day]
+        if prior:
+            note = f"(from {prior[0]}) {chatter[prior[0]]}"
+    ctx = f"\nPhoto date: {day}." + (f" Recent contractor update: {note}" if note else "")
+    return PROMPT + ctx
+
+
+def analyze_one(path: Path, max_dim: int | None, chatter: dict[str, str]) -> tuple[str, dict]:
     t0 = time.monotonic()
     b64 = encode_image(path, max_dim)
     payload = {
         "model": MODEL,
-        "prompt": PROMPT,
+        "prompt": build_prompt(path, chatter),
         "images": [b64],
         "stream": False,
         "format": "json",
@@ -88,10 +120,11 @@ def main() -> None:
     if not pending:
         return
 
+    chatter = load_chatter_by_date()
     started = time.monotonic()
     lock = threading.Lock()
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        futures = {pool.submit(analyze_one, p, max_dim): p for p in pending}
+        futures = {pool.submit(analyze_one, p, max_dim, chatter): p for p in pending}
         for idx, fut in enumerate(as_completed(futures), start=1):
             p = futures[fut]
             try:
