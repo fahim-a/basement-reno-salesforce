@@ -126,6 +126,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
   };
   const timerRef = React.useRef(null);
   const activeEntryIdRef = React.useRef(null);
+  const activeModeRef = React.useRef('all');
   const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
   const hasPortalCfg = !!(cfg.SF_LOGIN_URL.trim() && cfg.SF_USERNAME.trim() && cfg.SF_PASSWORD.trim());
   useEffect(() => {
@@ -139,8 +140,9 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
     }).catch(() => { });
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, []);
-  const startProgressPoll = (resume = false) => {
+  const startProgressPoll = (resume = false, mode = 'all') => {
     if (timerRef.current) clearInterval(timerRef.current);
+    activeModeRef.current = mode;
     let entryId = Date.now();
     if (resume) {
       const existing = loadHistory().find(h => h.status === 'running');
@@ -179,7 +181,8 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
             setSyncCompleted(true);
             setTimeout(() => window.location.reload(), 1200);
           }
-          const msg = p.detail === 'Cancelled' ? 'Sync cancelled.' : (p.detail && p.detail !== 'Complete' ? p.detail : 'Sync & analysis complete!');
+          const doneLabel = activeModeRef.current === 'sync' ? 'Portal sync complete!' : activeModeRef.current === 'analyze' ? 'Photo analysis complete!' : 'Sync & analysis complete!';
+          const msg = p.detail === 'Cancelled' ? 'Sync cancelled.' : (p.detail && p.detail !== 'Complete' ? p.detail : doneLabel);
           setCfgMsg(msg);
           updateEntry({ status: p.detail === 'Cancelled' ? 'cancelled' : 'complete', detail: msg, durationSec: Math.round((Date.now() - entryId) / 1000) });
         } else if (p.total) {
@@ -217,7 +220,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
         if (!runSync) { setCfgMsg('Saved to .env'); return; }
         setCfgMsg('Saved. Sync started in background...');
         return fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, ...opts }) })
-          .then(() => startProgressPoll());
+          .then(() => startProgressPoll(false, mode));
       })
       .catch(() => setCfgMsg('Failed (requires src/server.py)'));
   };
@@ -225,7 +228,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
     setShowRefreshMenu(false);
     setCfgMsg('Sync started in background...');
     fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, ...opts }) })
-      .then(() => startProgressPoll())
+      .then(() => startProgressPoll(false, mode))
       .catch(() => setCfgMsg('Failed (requires src/server.py)'));
   };
   return (
