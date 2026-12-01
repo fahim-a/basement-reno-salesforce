@@ -200,28 +200,28 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                   </tbody>
                 </table>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs border-collapse">
+                <div className="w-full">
+                  <table className="w-full text-xs border-collapse table-fixed">
                     <thead>
                       <tr className="border-b border-slate-700 text-slate-400 text-left">
-                        <th className="py-2 px-2">Transaction</th>
-                        <th className="py-2 px-2">Date</th>
-                        <th className="py-2 px-2">Summary</th>
-                        <th className="py-2 px-2 text-right">Subtotal</th>
-                        <th className="py-2 px-2 text-right">Total w/ Tax</th>
-                        <th className="py-2 px-2">Status</th>
+                        <th className="py-2.5 px-2 w-[18%]">Transaction</th>
+                        <th className="py-2.5 px-2 w-[10%]">Date</th>
+                        <th className="py-2.5 px-2 w-[42%]">Summary</th>
+                        <th className="py-2.5 px-2 w-[11%] text-right">Subtotal</th>
+                        <th className="py-2.5 px-2 w-[11%] text-right">Total w/ Tax</th>
+                        <th className="py-2.5 px-2 w-[8%]">Status</th>
                       </tr>
                     </thead>
                     <tbody>
                       {(summaryTab === 'payments' ? (window.TIMELINE_DATA.payment_rows || []) : (window.TIMELINE_DATA.change_order_rows || [])).map((p, i) => (
                         <tr key={i} className="border-b border-slate-800/80 text-slate-300 hover:bg-slate-800/40 align-top">
-                          <td className="py-2.5 px-2 font-mono whitespace-nowrap text-sky-300">{p.tx}</td>
-                          <td className="py-2.5 px-2 whitespace-nowrap text-slate-400">{p.date}</td>
-                          <td className="py-2.5 px-2 min-w-[260px] max-w-md leading-relaxed">{p.summary}</td>
-                          <td className="py-2.5 px-2 text-right font-mono whitespace-nowrap">{p.subtotal}</td>
-                          <td className="py-2.5 px-2 text-right font-mono whitespace-nowrap font-medium text-white">{p.total}</td>
-                          <td className="py-2.5 px-2 whitespace-nowrap">
-                            <span className={`px-1.5 py-0.5 rounded text-[10px] ${/cashed|approved|paid/i.test(p.status) ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{p.status}</span>
+                          <td className="py-3 px-2 font-mono break-words text-sky-300">{p.tx}</td>
+                          <td className="py-3 px-2 break-words text-slate-400">{p.date}</td>
+                          <td className="py-3 px-2 break-words leading-relaxed">{p.summary}</td>
+                          <td className="py-3 px-2 text-right font-mono break-words">{p.subtotal}</td>
+                          <td className="py-3 px-2 text-right font-mono break-words font-medium text-white">{p.total}</td>
+                          <td className="py-3 px-2">
+                            <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] ${/cashed|approved|paid/i.test(p.status) ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{p.status}</span>
                           </td>
                         </tr>
                       ))}

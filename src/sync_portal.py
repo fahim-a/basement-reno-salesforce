@@ -153,9 +153,15 @@ def main() -> None:
                 if (cells.length === 2 && /\\$[\\d,]+\\.\\d{2}\\s*CAD$/.test(cells[1])) {
                     summary_rows.push({ label: cells[0], value: cells[1] });
                 } else if (cells.length >= 6 && cells[0].startsWith('OGC-')) {
-                    const row = { tx: cells[0], date: cells[1], summary: cells[2], subtotal: cells[3], total: cells[4], status: cells[5] };
-                    if (cells[0].startsWith('OGC-CO-')) change_order_rows.push(row);
-                    else payment_rows.push(row);
+                    if (cells[0].startsWith('OGC-CO-')) {
+                        const off = (cells.length >= 7 || cells[3] === cells[2]) ? 1 : 0;
+                        change_order_rows.push({
+                            tx: cells[0], date: cells[1], summary: cells[2],
+                            subtotal: cells[3 + off] || '', total: cells[4 + off] || '', status: cells[5 + off] || 'Approved'
+                        });
+                    } else {
+                        payment_rows.push({ tx: cells[0], date: cells[1], summary: cells[2], subtotal: cells[3], total: cells[4], status: cells[5] });
+                    }
                 }
             });
             return { summary_rows, payment_rows, change_order_rows };
