@@ -144,7 +144,7 @@ class Handler(SimpleHTTPRequestHandler):
             dist = BASE_DIR / "dist"
             if (dist / "raw_downloads").exists():
                 shutil.rmtree(dist / "raw_downloads")
-            for f in ("seen_posts.json", "last_analysis.json"):
+            for f in ("seen_posts.json", "last_analysis.json", "photo_metadata.json"):
                 if (dist / f).exists():
                     (dist / f).unlink()
             tl = dist / "timeline"
