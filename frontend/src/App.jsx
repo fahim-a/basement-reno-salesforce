@@ -418,6 +418,7 @@ const HelpModal = React.memo(function HelpModal({ onClose }) {
 });
 
 export default function App() {
+  window.TIMELINE_DATA = window.TIMELINE_DATA || { days: [], total_days: 0, total_messages: 0, total_photos: 0, has_summary: false, summary_rows: [], payment_rows: [], change_order_rows: [] };
   const days = window.TIMELINE_DATA.days;
   const [newestFirst, setNewestFirst] = useState(true);
   const [query, setQuery] = useState('');
