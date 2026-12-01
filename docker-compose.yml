@@ -21,9 +21,10 @@ services:
         condition: service_healthy
     ports:
       - "8090:8090"
-    env_file:
-      - .env
     environment:
+      - SF_LOGIN_URL=${SF_LOGIN_URL}
+      - SF_USERNAME=${SF_USERNAME}
+      - SF_PASSWORD=${SF_PASSWORD}
       - OLLAMA_URL=http://ollama:11434/api/generate
       - OLLAMA_MODEL=qwen3-vl:2b
     volumes:

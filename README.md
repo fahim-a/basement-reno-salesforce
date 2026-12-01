@@ -55,10 +55,9 @@ Then open `http://<SERVER-IP>:8090` on your LAN.
 - `--max-dim 1024` (`run.py`, `analyze_photos.py`) — Overrides the default `768px` max resize dimension.
 - `--no-debug` (`run.py`, `sync_portal.py`, `analyze_photos.py`) — Disables writing to `dist/debug.log` (shared debug log is on by default).
 
-### Environment (`.env`)
-Copy `.env.example` to `.env` and fill in your credentials:
-- `SF_LOGIN_URL` — Salesforce Experience Cloud login URL.
-- `SF_USERNAME` / `SF_PASSWORD` — Portal credentials.
+### Environment (`.env` / Docker `environment`)
+- **Standalone:** Copy `.env.example` to `.env` and fill in `SF_LOGIN_URL`, `SF_USERNAME`, and `SF_PASSWORD`.
+- **Docker / Unraid:** Set `SF_LOGIN_URL`, `SF_USERNAME`, and `SF_PASSWORD` in your Compose `.env` or Unraid environment variables (passed via `environment:` in `docker-compose.yml`).
 
 ### Vision Analyzer (`src/analyze_photos.py`)
 - `MODEL` / `OLLAMA_MODEL` (default `"gemma3:27b"`, or `"qwen3-vl:2b"` in `docker-compose.yml`) — Ollama vision model name.
