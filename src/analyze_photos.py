@@ -133,10 +133,12 @@ def main() -> None:
                 with lock:
                     meta[name] = result
                     META_FILE.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+                    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "analyze", "done": idx, "total": len(pending)}), encoding="utf-8")
                 print(f"[{idx}/{len(pending)}] {name} -> {result.get('phase')} | {result.get('caption')}", flush=True)
             except Exception as exc:
                 print(f"[WARN] {p.name}: {exc}", flush=True)
 
+    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "idle", "done": len(pending), "total": len(pending)}), encoding="utf-8")
     elapsed = time.monotonic() - started
     phases = collections.Counter(v.get("phase", "Other") for v in meta.values())
     analysis_stats = {

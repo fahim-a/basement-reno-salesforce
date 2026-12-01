@@ -10,7 +10,11 @@ from dotenv import dotenv_values
 BASE_DIR = Path(__file__).resolve().parent.parent
 TIMELINE_DIR = BASE_DIR / "dist" / "timeline"
 ENV_FILE = BASE_DIR / ".env"
-KEYS = ("OLLAMA_MODEL", "SF_LOGIN_URL", "SF_USERNAME", "SF_PASSWORD")
+DEFAULTS = {
+    "OLLAMA_MODEL": "gemma3:27b",
+    "OLLAMA_URL": "http://localhost:11434/api/generate",
+}
+KEYS = ("OLLAMA_MODEL", "OLLAMA_URL", "SF_LOGIN_URL", "SF_USERNAME", "SF_PASSWORD")
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -30,12 +34,20 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
+        if self.path == "/api/progress":
+            pf = BASE_DIR / "dist" / "progress.json"
+            data = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else {"stage": "idle", "done": 0, "total": 0}
+            return self._json(200, data)
         if self.path == "/api/settings":
             vals = dotenv_values(ENV_FILE) if ENV_FILE.exists() else {}
-            return self._json(200, {k: vals.get(k) or os.getenv(k, "") for k in KEYS})
+            return self._json(200, {k: vals.get(k) or os.getenv(k) or DEFAULTS.get(k, "") for k in KEYS})
         super().do_GET()
 
     def do_POST(self) -> None:
+        if self.path == "/api/progress":
+            pf = BASE_DIR / "dist" / "progress.json"
+            data = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else {"stage": "idle", "done": 0, "total": 0}
+            return self._json(200, data)
         if self.path == "/api/settings":
             length = int(self.headers.get("Content-Length", "0"))
             data = json.loads(self.rfile.read(length) or b"{}")

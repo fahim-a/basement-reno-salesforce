@@ -82,21 +82,39 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
 
     const SettingsModal = React.memo(function SettingsModal({ onClose }) {
-      const [cfg, setCfg] = useState({ OLLAMA_MODEL: 'qwen3-vl:2b', SF_LOGIN_URL: '', SF_USERNAME: '', SF_PASSWORD: '' });
+      const defCfg = { OLLAMA_MODEL: 'qwen3-vl:2b', OLLAMA_URL: 'http://localhost:11434/api/generate', SF_LOGIN_URL: '', SF_USERNAME: '', SF_PASSWORD: '' };
+      const [cfg, setCfg] = useState(defCfg);
+      const [initialCfg, setInitialCfg] = useState(defCfg);
       const [cfgMsg, setCfgMsg] = useState('');
+      const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
       useEffect(() => {
-        fetch('/api/settings').then(r => r.json()).then(d => setCfg(prev => ({ ...prev, ...d }))).catch(() => {});
+        fetch('/api/settings').then(r => r.json()).then(d => { const merged = { ...defCfg, ...d }; setCfg(merged); setInitialCfg(merged); }).catch(() => {});
       }, []);
+      const startProgressPoll = () => {
+        const timer = setInterval(() => {
+          fetch('/api/progress').then(r => r.json()).then(p => {
+            if (p.stage === 'idle') { clearInterval(timer); setCfgMsg('Sync & analysis complete!'); }
+            else if (p.total) { setCfgMsg(`Processing ${p.done} of ${p.total} (${p.stage})...`); }
+          }).catch(() => {});
+        }, 1500);
+      };
       const save = (runSync) => {
         setCfgMsg('Saving...');
         fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) })
           .then(r => r.json())
           .then(() => {
+            setInitialCfg(cfg);
             if (!runSync) { setCfgMsg('Saved to .env'); return; }
             setCfgMsg('Saved. Sync started in background...');
+            startProgressPoll();
             return fetch('/api/sync', { method: 'POST' });
           })
           .catch(() => setCfgMsg('Failed (requires src/server.py)'));
+      };
+      const refreshData = () => {
+        setCfgMsg('Sync started in background...');
+        startProgressPoll();
+        fetch('/api/sync', { method: 'POST' }).catch(() => setCfgMsg('Failed (requires src/server.py)'));
       };
       return (
         <div className="my-6/95 flex items-center justify-center p-4" onClick={onClose}>
@@ -105,36 +123,50 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <span className="text-base font-bold text-white">Settings</span>
               <button onClick={onClose} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
             </div>
-            <div className="space-y-3">
-              <label className="block">
-                <span className="text-slate-400">Vision Model</span>
-                <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
-                  <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
-                  <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
-                  <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
-                  <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
-                  <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
-                </select>
-              </label>
-              <label className="block">
-                <span className="text-slate-400">Salesforce Portal Login URL</span>
-                <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="block">
-                  <span className="text-slate-400">Portal Username</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-3 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Portal Sync</div>
+                <label className="block" title="Experience Cloud login URL for your contractor portal">
+                  <span className="text-slate-300">Salesforce Portal Login URL</span>
+                  <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                </label>
+                <label className="block" title="Portal login email or username">
+                  <span className="text-slate-300">Portal Username</span>
                   <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
                 </label>
-                <label className="block">
-                  <span className="text-slate-400">Portal Password</span>
+                <label className="block" title="Portal login password">
+                  <span className="text-slate-300">Portal Password</span>
                   <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                </label>
+              </div>
+              <div className="space-y-3 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">AI Photo Analysis</div>
+                <label className="block" title="2b/4b: fast on CPU or iGPU (~2-3GB). 8b: sharper tools/surfaces (8GB+ VRAM). 27b/32b: highest detail (24GB+ VRAM).">
+                  <span className="text-slate-300">Vision Model</span>
+                  <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                    <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                    <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                    <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                    <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                    <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                  </select>
+                </label>
+                <label className="block" title="Ollama /api/generate endpoint (e.g. http://localhost:11434/api/generate locally, or http://ollama:11434/api/generate in Docker)">
+                  <span className="text-slate-300">Ollama URL</span>
+                  <input type="text" value={cfg.OLLAMA_URL} onChange={e => setCfg({ ...cfg, OLLAMA_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
                 </label>
               </div>
             </div>
             {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
             <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => save(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
-              <button onClick={() => save(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+              {isDirty ? (
+                <>
+                  <button onClick={() => save(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => save(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </>
+              ) : (
+                <button onClick={refreshData} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Refresh Data</button>
+              )}
             </div>
           </div>
         </div>
@@ -349,7 +381,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
           <div className="space-y-10">
             {filteredDays.map((day) => (
-              <section key={day.date} id={`day-${day.date}`} className="scroll-mt-14 relative pl-6 border-l-2 border-slate-800">
+              <section key={day.date} style={{ contentVisibility: 'auto', containIntrinsicSize: '400px' }} id={`day-${day.date}`} className="scroll-mt-14 relative pl-6 border-l-2 border-slate-800">
                 <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-sky-500 border-4 border-slate-950" />
                 <h2 className="text-lg font-semibold text-sky-400 mb-4">{day.date}</h2>
 
@@ -378,7 +410,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         onClick={() => { setLightbox({ list: day.photos, idx }); setPlaying(false); }}
                         className="group cursor-pointer rounded-lg overflow-hidden bg-slate-900 border border-slate-800 hover:border-sky-500/60 transition"
                       >
-                        <img src={p.rel} alt={p.name} loading="lazy" className="w-full h-36 object-cover group-hover:scale-105 transition duration-200" />
+                        <img src={p.rel} alt={p.name} loading="lazy" decoding="async" className="w-full h-36 object-cover group-hover:scale-105 transition duration-200" />
                         <div className="px-2 py-1.5 space-y-1">
                           <div className="flex items-center justify-between gap-1">
                             <span className="text-[11px] text-slate-400 truncate" title={p.name}>{p.name}</span>
