@@ -349,9 +349,13 @@ import { jsPDF } from 'jspdf';
     const HelpModal = React.memo(function HelpModal({ onClose }) {
       const [html, setHtml] = useState('<p class="text-slate-400">Loading README.md...</p>');
       useEffect(() => {
-        fetch('/api/readme').then(r => r.json()).then(d => {
-          setHtml(d.markdown ? marked.parse(d.markdown) : '<p class="text-slate-400">README.md not found.</p>');
-        }).catch(() => setHtml('<p class="text-rose-400">Failed to load README.md (requires src/server.py).</p>'));
+        fetch('/api/readme')
+          .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+          .then(d => setHtml(d.markdown ? marked.parse(d.markdown) : '<p class="text-slate-400">README.md not found.</p>'))
+          .catch(() => fetch('./README.md')
+            .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+            .then(md => setHtml(marked.parse(md)))
+            .catch(() => setHtml('<p class="text-rose-400">Failed to load README.md (requires src/server.py).</p>')));
       }, []);
       return (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
