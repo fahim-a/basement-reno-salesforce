@@ -16,6 +16,7 @@ Contractor portals are temporary — once a renovation wraps up, portal access o
 - `src/sync_portal.py` — Logs into Salesforce via Playwright, extracts `account_summary.json` from DOM tables, batch-downloads new Chatter posts and photos (`8` workers) into `dist/raw_downloads/`, and tracks seen post/photo IDs in `dist/seen_posts.json`.
 - `src/analyze_photos.py` — Optionally resizes photos in memory (`768px` max) and analyzes them in parallel (`4` workers) via local Ollama, caching results in `dist/photo_metadata.json` and logging run metrics to `dist/debug.log`.
 - `src/build_timeline.py` — Generates `dist/timeline/index.html` and date-sorted photo folders in `dist/timeline/YYYY-MM-DD/`.
+- `src/server.py` — Lightweight HTTP server on port `8090` serving `dist/timeline/` with live `.env` Settings (`GET/POST /api/settings`) and background sync trigger (`POST /api/sync`).
 - `dist/` — Git-ignored runtime output directory (`raw_downloads/`, `timeline/`, `photo_metadata.json`, `seen_posts.json`, `debug.log`).
 
 ## Usage Scenarios
@@ -24,6 +25,10 @@ Contractor portals are temporary — once a renovation wraps up, portal access o
 Fetches only new Chatter posts and photos not yet in `dist/seen_posts.json`, analyzes only new photos, and rebuilds the timeline:
 ```powershell
 python src/run.py
+```
+To serve locally with the live **Settings** dialog (instead of opening `dist/timeline/index.html` via `file://`):
+```powershell
+python src/server.py   # http://localhost:8090
 ```
 
 ### 2. Full Clean Rebuild
