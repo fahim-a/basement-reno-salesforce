@@ -147,66 +147,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       );
     });
 
-    const SettingsModal = React.memo(function SettingsModal({ onClose }) {
-      const [cfg, setCfg] = useState({ OLLAMA_MODEL: 'qwen3-vl:2b', SF_LOGIN_URL: '', SF_USERNAME: '', SF_PASSWORD: '' });
-      const [cfgMsg, setCfgMsg] = useState('');
-      useEffect(() => {
-        fetch('/api/settings').then(r => r.json()).then(d => setCfg(prev => ({ ...prev, ...d }))).catch(() => {});
-      }, []);
-      const save = (runSync) => {
-        setCfgMsg('Saving...');
-        fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) })
-          .then(r => r.json())
-          .then(() => {
-            if (!runSync) { setCfgMsg('Saved to .env'); return; }
-            setCfgMsg('Saved. Sync started in background...');
-            return fetch('/api/sync', { method: 'POST' });
-          })
-          .catch(() => setCfgMsg('Failed (requires src/server.py)'));
-      };
-      return (
-        <div className="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4" onClick={onClose}>
-          <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <span className="text-base font-bold text-white">Settings</span>
-              <button onClick={onClose} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
-            </div>
-            <div className="space-y-3">
-              <label className="block">
-                <span className="text-slate-300">Vision Model (OLLAMA_MODEL)</span>
-                <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white">
-                  <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
-                  <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
-                  <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
-                  <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
-                  <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
-                </select>
-              </label>
-              <label className="block">
-                <span className="text-slate-300">SF_LOGIN_URL</span>
-                <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white" />
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="block">
-                  <span className="text-slate-300">SF_USERNAME</span>
-                  <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white" />
-                </label>
-                <label className="block">
-                  <span className="text-slate-300">SF_PASSWORD</span>
-                  <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white" />
-                </label>
-              </div>
-            </div>
-            {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
-            <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => save(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
-              <button onClick={() => save(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
-            </div>
-          </div>
-        </div>
-      );
-    });
-
     function App() {
       const days = window.TIMELINE_DATA.days;
       const [newestFirst, setNewestFirst] = useState(true);
