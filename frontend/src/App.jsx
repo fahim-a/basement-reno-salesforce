@@ -274,10 +274,10 @@ import { jsPDF } from 'jspdf';
                   <button onClick={cancelSync} className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-medium">Cancel</button>
                 ) : (
                   <div className="relative inline-flex">
-                      <button onClick={() => (isDirty ? save(true, 'all', { reset: true, force: true }) : refreshData('all'))} className="px-3 py-1.5 rounded-l-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">
+                      <button disabled={!hasPortalCfg} onClick={() => (isDirty ? save(true, 'all', { reset: true, force: true }) : refreshData('all'))} title={!hasPortalCfg ? 'Enter Salesforce Portal URL, Username, and Password first' : ''} className="px-3 py-1.5 rounded-l-lg bg-sky-600 hover:bg-sky-500 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed">
                         {isDirty ? 'Save & Reset & Refresh' : 'Refresh Data'}
                       </button>
-                      <button onClick={() => setShowRefreshMenu(v => !v)} className="px-2 py-1.5 rounded-r-lg bg-sky-700 hover:bg-sky-600 text-white border-l border-sky-500/40" title="Refresh options">&#9662;</button>
+                      <button disabled={!hasPortalCfg} onClick={() => setShowRefreshMenu(v => !v)} className="px-2 py-1.5 rounded-r-lg bg-sky-700 hover:bg-sky-600 text-white border-l border-sky-500/40 disabled:opacity-50 disabled:cursor-not-allowed" title="Refresh options">&#9662;</button>
                       {showRefreshMenu && (
                         <div className="absolute right-0 bottom-full mb-1.5 w-56 rounded-xl bg-slate-900 border border-slate-700 shadow-xl py-1 z-20">
                           <button onClick={() => (isDirty ? save(true, 'all') : refreshData('all'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200">Refresh All (Sync + Analyze)</button>
