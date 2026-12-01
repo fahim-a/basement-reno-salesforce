@@ -75,6 +75,18 @@ class TestServerE2E(unittest.TestCase):
         self.assertFalse(ol["ok"])
         self.assertEqual(ol["models"], [])
 
+        # Progress, logs tailing (last 150 lines), and cancel
+        st, prog = self._req("/api/progress")
+        self.assertEqual(prog["stage"], "idle")
+        (self.base / "dist" / "debug.log").write_text("\n".join(f"line {i}" for i in range(200)), encoding="utf-8")
+        st, logs = self._req("/api/logs")
+        self.assertEqual(len(logs["lines"]), 150)
+        self.assertEqual(logs["lines"][-1], "line 199")
+        st, can = self._req("/api/sync/cancel", method="POST", body={})
+        self.assertTrue(can["ok"])
+        st, prog = self._req("/api/progress")
+        self.assertEqual(prog["detail"], "Cancelled")
+
     def test_add_post_and_reset_keep_vs_delete_user_data(self):
         buf = io.BytesIO()
         Image.new("RGB", (16, 16), color=(255, 0, 0)).save(buf, format="PNG")

@@ -134,6 +134,63 @@ class TestAnalyzePhotos(unittest.TestCase):
             last = json.loads((dist / "last_analysis.json").read_text(encoding="utf-8"))
             self.assertEqual(last["total_tokens"], 150)
 
+    def test_auto_pulls_missing_model_and_skips_when_no_pending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp) / "dist"
+            photos = dist / "raw_downloads" / "photos"
+            photos.mkdir(parents=True)
+            # 0 pending photos -> returns early without network calls
+            with patch.object(analyze_photos, "DIST_DIR", dist), \
+                 patch.object(analyze_photos, "PHOTOS_DIR", photos), \
+                 patch.object(analyze_photos, "META_FILE", dist / "photo_metadata.json"), \
+                 patch.object(analyze_photos.requests, "get") as mock_get, \
+                 patch.object(sys, "argv", ["analyze_photos.py", "--no-debug"]):
+                analyze_photos.main()
+            mock_get.assert_not_called()
+
+            # 1 pending photo + missing model -> calls /api/pull then /api/generate
+            Image.new("RGB", (10, 10)).save(photos / "2026-11-30_10-00_A_1.jpg")
+            tags_resp = MagicMock()
+            tags_resp.json.return_value = {"models": []}
+            pull_resp = MagicMock()
+            gen_resp = MagicMock()
+            gen_resp.json.return_value = {
+                "response": json.dumps({"phase": "Drywall", "room": "Hall", "caption": "Taped"}),
+                "prompt_eval_count": 50,
+                "eval_count": 10,
+            }
+            with patch.object(analyze_photos, "DIST_DIR", dist), \
+                 patch.object(analyze_photos, "PHOTOS_DIR", photos), \
+                 patch.object(analyze_photos, "META_FILE", dist / "photo_metadata.json"), \
+                 patch.object(analyze_photos.requests, "get", return_value=tags_resp), \
+                 patch.object(analyze_photos.requests, "post", side_effect=[pull_resp, gen_resp]) as mock_post, \
+                 patch.object(sys, "argv", ["analyze_photos.py", "--no-debug"]):
+                analyze_photos.main()
+            self.assertEqual(mock_post.call_count, 2)
+            self.assertIn("/api/pull", mock_post.call_args_list[0][0][0])
+
+
+class TestRunPipeline(unittest.TestCase):
+    def test_mode_sync_and_error_resets_progress(self):
+        import run as run_mod
+        with patch.object(run_mod, "run_step") as mock_step, \
+             patch.object(sys, "argv", ["run.py", "--mode", "sync"]):
+            run_mod.main()
+        scripts = [c[0][0] for c in mock_step.call_args_list]
+        self.assertEqual(scripts, ["sync_portal.py", "build_timeline.py"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_src = Path(tmp) / "src"
+            fake_src.mkdir()
+            with patch.object(run_mod, "SRC_DIR", fake_src), \
+                 patch.object(run_mod, "run_step", side_effect=RuntimeError("boom")), \
+                 patch.object(sys, "argv", ["run.py", "--mode", "analyze"]):
+                with self.assertRaises(RuntimeError):
+                    run_mod.main()
+            prog = json.loads((Path(tmp) / "dist" / "progress.json").read_text(encoding="utf-8"))
+            self.assertEqual(prog["stage"], "idle")
+            self.assertIn("Error: boom", prog["detail"])
+
 
 if __name__ == "__main__":
     unittest.main()
