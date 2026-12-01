@@ -105,7 +105,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           .catch(() => setCfgMsg('Failed (requires src/server.py)'));
       };
       return (
-        <div className="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4" onClick={onClose}>
+        <div className="my-6/95 flex items-center justify-center p-4" onClick={onClose}>
           <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <span className="text-base font-bold text-white">Settings</span>
