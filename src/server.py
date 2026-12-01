@@ -38,6 +38,10 @@ class Handler(SimpleHTTPRequestHandler):
             pf = BASE_DIR / "dist" / "progress.json"
             data = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else {"stage": "idle", "done": 0, "total": 0}
             return self._json(200, data)
+        if self.path == "/api/logs":
+            lf = BASE_DIR / "dist" / "debug.log"
+            lines = lf.read_text(encoding="utf-8", errors="replace").splitlines()[-150:] if lf.exists() else []
+            return self._json(200, {"lines": lines})
         if self.path == "/api/settings":
             vals = dotenv_values(ENV_FILE) if ENV_FILE.exists() else {}
             return self._json(200, {k: vals.get(k) or os.getenv(k) or DEFAULTS.get(k, "") for k in KEYS})
@@ -48,6 +52,10 @@ class Handler(SimpleHTTPRequestHandler):
             pf = BASE_DIR / "dist" / "progress.json"
             data = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else {"stage": "idle", "done": 0, "total": 0}
             return self._json(200, data)
+        if self.path == "/api/logs":
+            lf = BASE_DIR / "dist" / "debug.log"
+            lines = lf.read_text(encoding="utf-8", errors="replace").splitlines()[-150:] if lf.exists() else []
+            return self._json(200, {"lines": lines})
         if self.path == "/api/settings":
             length = int(self.headers.get("Content-Length", "0"))
             data = json.loads(self.rfile.read(length) or b"{}")
@@ -59,13 +67,39 @@ class Handler(SimpleHTTPRequestHandler):
             ENV_FILE.write_text("\n".join(f"{k}={v}" for k, v in vals.items() if v is not None) + "\n", encoding="utf-8")
             return self._json(200, {"ok": True})
         if self.path == "/api/sync":
+            global sync_proc
+            n = int(self.headers.get("Content-Length", "0") or 0)
+            body = json.loads(self.rfile.read(n).decode("utf-8")) if n > 0 else {}
+            mode = body.get("mode", "all")
+            if mode not in ("all", "sync", "analyze"):
+                mode = "all"
+            detail = "Checking Ollama model..." if mode == "analyze" else "Logging into Salesforce..."
             pf = BASE_DIR / "dist" / "progress.json"
             pf.parent.mkdir(parents=True, exist_ok=True)
-            pf.write_text(json.dumps({"stage": "sync", "done": 0, "total": 0, "detail": "Logging into Salesforce..."}), encoding="utf-8")
-            subprocess.Popen([sys.executable, str(BASE_DIR / "src" / "run.py")])
-            return self._json(202, {"started": True})
+            pf.write_text(json.dumps({"stage": "analyze" if mode == "analyze" else "sync", "done": 0, "total": 0, "detail": detail}), encoding="utf-8")
+            cmd = [sys.executable, str(BASE_DIR / "src" / "run.py"), "--mode", mode]
+            if body.get("reset"):
+                cmd.append("--reset")
+            if body.get("force"):
+                cmd.append("--force")
+            sync_proc = subprocess.Popen(cmd)
+            return self._json(202, {"started": True, "mode": mode})
+        if self.path == "/api/sync/cancel":
+            cancelled = False
+            if sync_proc is not None and sync_proc.poll() is None:
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(sync_proc.pid)], capture_output=True)
+                else:
+                    sync_proc.terminate()
+                cancelled = True
+            pf = BASE_DIR / "dist" / "progress.json"
+            pf.parent.mkdir(parents=True, exist_ok=True)
+            pf.write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": "Cancelled"}), encoding="utf-8")
+            return self._json(200, {"ok": True, "cancelled": cancelled})
         self._json(404, {"error": "Not found"})
 
+
+sync_proc = None
 
 if __name__ == "__main__":
     TIMELINE_DIR.mkdir(parents=True, exist_ok=True)

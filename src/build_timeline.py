@@ -83,22 +83,110 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     const SettingsModal = React.memo(function SettingsModal({ onClose }) {
       const defCfg = { OLLAMA_MODEL: 'qwen3-vl:2b', OLLAMA_URL: 'http://localhost:11434/api/generate', SF_LOGIN_URL: '', SF_USERNAME: '', SF_PASSWORD: '' };
+      const HISTORY_KEY = 'reno_sync_history';
+      const loadHistory = () => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; } };
+      const saveHistory = (list) => { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 20))); } catch {} };
       const [cfg, setCfg] = useState(defCfg);
       const [initialCfg, setInitialCfg] = useState(defCfg);
       const [cfgMsg, setCfgMsg] = useState('');
+      const [isSyncing, setIsSyncing] = useState(false);
+      const [syncCompleted, setSyncCompleted] = useState(false);
+      const [history, setHistory] = useState(loadHistory);
+      const [showHistory, setShowHistory] = useState(false);
+      const [showLogs, setShowLogs] = useState(false);
+      const [debugLogs, setDebugLogs] = useState([]);
+      const fetchLogs = () => fetch('/api/logs').then(r => r.json()).then(d => setDebugLogs(d.lines || [])).catch(() => {});
+      useEffect(() => {
+        if (!showLogs) return;
+        fetchLogs();
+        const t = setInterval(fetchLogs, 2000);
+        return () => clearInterval(t);
+      }, [showLogs]);
+      const [expandedRun, setExpandedRun] = useState(null);
+      const [showRefreshMenu, setShowRefreshMenu] = useState(false);
+      const timerRef = React.useRef(null);
+      const activeEntryIdRef = React.useRef(null);
       const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
       useEffect(() => {
         fetch('/api/settings').then(r => r.json()).then(d => { const merged = { ...defCfg, ...d }; setCfg(merged); setInitialCfg(merged); }).catch(() => {});
+        fetch('/api/progress').then(r => r.json()).then(p => {
+          if (p && p.stage && p.stage !== 'idle') {
+            setCfgMsg(p.total ? `${p.detail || p.stage}: ${p.done} of ${p.total}...` : (p.detail || 'Sync in progress...'));
+            startProgressPoll(true);
+          }
+        }).catch(() => {});
+        return () => { if (timerRef.current) clearInterval(timerRef.current); };
       }, []);
-      const startProgressPoll = () => {
-        const timer = setInterval(() => {
+      const startProgressPoll = (resume = false) => {
+        if (timerRef.current) clearInterval(timerRef.current);
+        let entryId = Date.now();
+        if (resume) {
+          const existing = loadHistory().find(h => h.status === 'running');
+          if (existing) entryId = existing.id;
+        }
+        activeEntryIdRef.current = entryId;
+        setIsSyncing(true);
+        const updateEntry = (patch) => {
+          setHistory(prev => {
+            const next = prev.map(h => {
+              if (h.id !== entryId) return h;
+              const logs = Array.isArray(h.logs) ? [...h.logs] : [];
+              if (patch.detail && (logs.length === 0 || logs[logs.length - 1].msg !== patch.detail)) {
+                logs.push({ t: new Date().toLocaleTimeString(), msg: patch.detail });
+              }
+              return { ...h, ...patch, logs };
+            });
+            saveHistory(next);
+            return next;
+          });
+        };
+        if (!resume || !loadHistory().some(h => h.id === entryId)) {
+          setHistory(prev => {
+            const next = [{ id: entryId, startedAt: new Date(entryId).toISOString(), status: 'running', detail: 'Sync started in background...', durationSec: null, logs: [{ t: new Date(entryId).toLocaleTimeString(), msg: 'Sync started in background...' }] }, ...prev].slice(0, 20);
+            saveHistory(next);
+            return next;
+          });
+        }
+        timerRef.current = setInterval(() => {
           fetch('/api/progress').then(r => r.json()).then(p => {
-            if (p.stage === 'idle') { clearInterval(timer); setCfgMsg('Sync & analysis complete!'); }
-            else if (p.total) { setCfgMsg(`Processing ${p.done} of ${p.total} (${p.stage})...`); }
+            if (p.stage === 'idle') {
+              clearInterval(timerRef.current);
+              timerRef.current = null;
+              setIsSyncing(false);
+              if (p.detail !== 'Cancelled') {
+                setSyncCompleted(true);
+                setTimeout(() => window.location.reload(), 1200);
+              }
+              const msg = p.detail === 'Cancelled' ? 'Sync cancelled.' : (p.detail && p.detail !== 'Complete' ? p.detail : 'Sync & analysis complete!');
+              setCfgMsg(msg);
+              updateEntry({ status: p.detail === 'Cancelled' ? 'cancelled' : 'complete', detail: msg, durationSec: Math.round((Date.now() - entryId) / 1000) });
+            } else if (p.total) {
+              const msg = `${p.detail || p.stage}: ${p.done} of ${p.total}...`;
+              setCfgMsg(msg);
+              updateEntry({ detail: msg });
+            } else if (p.detail) {
+              setCfgMsg(p.detail);
+              updateEntry({ detail: p.detail });
+            }
           }).catch(() => {});
         }, 1500);
       };
-      const save = (runSync) => {
+      const cancelSync = () => {
+        if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+        setIsSyncing(false);
+        setCfgMsg('Sync cancelled.');
+        const eid = activeEntryIdRef.current;
+        if (eid) {
+          setHistory(prev => {
+            const next = prev.map(h => h.id === eid ? { ...h, status: 'cancelled', detail: 'Cancelled by user', durationSec: Math.round((Date.now() - eid) / 1000) } : h);
+            saveHistory(next);
+            return next;
+          });
+        }
+        fetch('/api/sync/cancel', { method: 'POST' }).catch(() => {});
+      };
+      const save = (runSync, mode = 'all', opts = {}) => {
+        setShowRefreshMenu(false);
         setCfgMsg('Saving...');
         fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) })
           .then(r => r.json())
@@ -106,15 +194,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             setInitialCfg(cfg);
             if (!runSync) { setCfgMsg('Saved to .env'); return; }
             setCfgMsg('Saved. Sync started in background...');
-            startProgressPoll();
-            return fetch('/api/sync', { method: 'POST' });
+            return fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, ...opts }) })
+              .then(() => startProgressPoll());
           })
           .catch(() => setCfgMsg('Failed (requires src/server.py)'));
       };
-      const refreshData = () => {
+      const refreshData = (mode = 'all', opts = {}) => {
+        setShowRefreshMenu(false);
         setCfgMsg('Sync started in background...');
-        startProgressPoll();
-        fetch('/api/sync', { method: 'POST' }).catch(() => setCfgMsg('Failed (requires src/server.py)'));
+        fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, ...opts }) })
+          .then(() => startProgressPoll())
+          .catch(() => setCfgMsg('Failed (requires src/server.py)'));
       };
       return (
         <div className="my-6/95 flex items-center justify-center p-4" onClick={onClose}>
@@ -157,17 +247,101 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </label>
               </div>
             </div>
-            {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
-            <div className="flex justify-end gap-2 pt-2">
-              {isDirty ? (
-                <>
-                  <button onClick={() => save(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
-                  <button onClick={() => save(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
-                </>
-              ) : (
-                <button onClick={refreshData} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Refresh Data</button>
-              )}
+            {cfgMsg && (
+              <div className="flex items-center justify-between gap-2 text-emerald-400">
+                <span>{cfgMsg}</span>
+                {syncCompleted && (
+                  <button onClick={() => window.location.reload()} className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-medium shrink-0">Reload Timeline</button>
+                )}
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-2 pt-2">
+              <div className="flex gap-2">
+                <button onClick={() => setShowHistory(v => !v)} className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                  History ({history.length})
+                </button>
+                <button onClick={() => { const next = !showLogs; setShowLogs(next); if (next) fetchLogs(); }} className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                  Debug Log
+                </button>
+              </div>
+              <div className="flex gap-2">
+                {isSyncing ? (
+                  <button onClick={cancelSync} className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-medium">Cancel</button>
+                ) : (
+                  <>
+                    {isDirty && (
+                      <button onClick={() => save(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                    )}
+                    <div className="relative inline-flex">
+                      <button onClick={() => (isDirty ? save(true, 'all', { reset: true, force: true }) : refreshData('all'))} className="px-3 py-1.5 rounded-l-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">
+                        {isDirty ? 'Save & Reset & Refresh' : 'Refresh Data'}
+                      </button>
+                      <button onClick={() => setShowRefreshMenu(v => !v)} className="px-2 py-1.5 rounded-r-lg bg-sky-700 hover:bg-sky-600 text-white border-l border-sky-500/40" title="Refresh options">&#9662;</button>
+                      {showRefreshMenu && (
+                        <div className="absolute right-0 bottom-full mb-1.5 w-56 rounded-xl bg-slate-900 border border-slate-700 shadow-xl py-1 z-20">
+                          <button onClick={() => (isDirty ? save(true, 'all') : refreshData('all'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200">Refresh All (Sync + Analyze)</button>
+                          <button onClick={() => (isDirty ? save(true, 'sync') : refreshData('sync'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200">Sync Portal Only (Posts &amp; Photos)</button>
+                          <button onClick={() => (isDirty ? save(true, 'analyze') : refreshData('analyze'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200">Analyze Photos Only</button>
+                          <div className="my-1 border-t border-slate-800" />
+                          <button onClick={() => (isDirty ? save(true, 'all', { reset: true, force: true }) : refreshData('all', { reset: true, force: true }))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-amber-400">Reset &amp; Re-run All</button>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
+            {showHistory && (
+              <div className="rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Refresh History</span>
+                  {history.length > 0 && (
+                    <button onClick={() => { setHistory([]); saveHistory([]); }} className="text-[11px] text-slate-400 hover:text-slate-200">Clear</button>
+                  )}
+                </div>
+                {history.length === 0 ? (
+                  <div className="text-slate-500">No refresh history yet.</div>
+                ) : (
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                    {history.map(h => (
+                      <div key={h.id} className="rounded-lg bg-slate-900/80 border border-slate-800/80">
+                        <div onClick={() => setExpandedRun(expandedRun === h.id ? null : h.id)} className="flex items-center justify-between gap-2 px-2.5 py-1.5 cursor-pointer hover:bg-slate-800/50">
+                          <div className="min-w-0">
+                            <div className="text-slate-200 truncate">{h.detail}</div>
+                            <div className="text-[11px] text-slate-500">{new Date(h.startedAt).toLocaleString()}</div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {h.durationSec != null && <span className="text-[11px] text-slate-400">{h.durationSec}s</span>}
+                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${h.status === 'complete' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/60' : h.status === 'cancelled' ? 'bg-amber-950 text-amber-400 border border-amber-800/60' : 'bg-sky-950 text-sky-400 border border-sky-800/60'}`}>
+                              {h.status}
+                            </span>
+                          </div>
+                        </div>
+                        {expandedRun === h.id && Array.isArray(h.logs) && h.logs.length > 0 && (
+                          <div className="px-2.5 pb-2 pt-1 border-t border-slate-800/60 space-y-0.5 text-[11px] text-slate-400">
+                            {h.logs.map((l, i) => (
+                              <div key={i} className="flex gap-2">
+                                <span className="text-slate-500 shrink-0">{l.t}</span>
+                                <span className="truncate">{l.msg}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {showLogs && (
+              <div className="rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Debug Log (last 150 lines)</span>
+                  <button onClick={fetchLogs} className="text-[11px] text-sky-400 hover:text-sky-300">Refresh</button>
+                </div>
+                <pre className="text-[11px] font-mono text-slate-300 max-h-48 overflow-y-auto whitespace-pre-wrap break-all">{debugLogs.length ? debugLogs.join('\\n') : 'No debug.log entries yet.'}</pre>
+              </div>
+            )}
           </div>
         </div>
       );
@@ -536,7 +710,15 @@ def main() -> None:
     }
     html = HTML_TEMPLATE.replace("__TIMELINE_JSON__", json.dumps(payload))
     (TIMELINE_DIR / "index.html").write_text(html, encoding="utf-8")
-    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": "Complete"}), encoding="utf-8")
+    detail = "Complete"
+    la_file = DIST_DIR / "last_analysis.json"
+    if la_file.exists():
+        try:
+            la = json.loads(la_file.read_text(encoding="utf-8"))
+            detail = f"Complete ({la.get('analyzed', 0)}/{len(all_photos)} analyzed, {la.get('model', '')}, {la.get('elapsed_s', 0)}s)"
+        except Exception:
+            pass
+    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": detail}), encoding="utf-8")
     import logging
     logging.basicConfig(
         level=logging.DEBUG,

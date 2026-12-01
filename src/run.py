@@ -20,6 +20,7 @@ def main() -> None:
     parser.add_argument("--no-resize", action="store_true", help="Send full-resolution images to Ollama")
     parser.add_argument("--max-dim", type=int, default=None, help="Max pixel dimension when resizing")
     parser.add_argument("--no-debug", action="store_true", help="Disable writing to dist/debug.log")
+    parser.add_argument("--mode", choices=["all", "sync", "analyze"], default="all", help="Which pipeline stages to run")
     args = parser.parse_args()
 
     sync_args = (["--reset"] if args.reset else []) + (["--no-debug"] if args.no_debug else [])
@@ -30,8 +31,10 @@ def main() -> None:
         + (["--no-debug"] if args.no_debug else [])
     )
 
-    run_step("sync_portal.py", sync_args)
-    run_step("analyze_photos.py", analyze_args)
+    if args.mode in ("all", "sync"):
+        run_step("sync_portal.py", sync_args)
+    if args.mode in ("all", "analyze"):
+        run_step("analyze_photos.py", analyze_args)
     run_step("build_timeline.py", [])
 
 

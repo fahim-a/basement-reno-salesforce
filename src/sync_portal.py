@@ -127,10 +127,14 @@ def main() -> None:
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        def _progress(detail, done=0, total=0):
+            (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "sync", "done": done, "total": total, "detail": detail}), encoding="utf-8")
+
         context = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=2)
         page = context.new_page()
 
         print("Opening Salesforce login page...")
+        _progress("Logging into Salesforce...")
         page.goto(LOGIN_URL, wait_until="networkidle", timeout=60000)
 
         user_input = page.locator("input[type='email'], input[name='username'], input#username").first
@@ -144,6 +148,7 @@ def main() -> None:
         page.wait_for_load_state("networkidle", timeout=60000)
         page.wait_for_timeout(3000)
         print(f"Landed on: {page.url}")
+        _progress("Scraping account summary...")
 
         # 1. Extract Account Summary, Payments, and Change Orders directly from DOM into account_summary.json
         acct = page.evaluate("""() => {
@@ -168,6 +173,7 @@ def main() -> None:
         }""")
         (TODAY_DIR / "account_summary.json").write_text(json.dumps(acct, indent=2), encoding="utf-8")
         print(f"Saved account_summary.json ({len(acct['summary_rows'])} summary, {len(acct['payment_rows'])} payments, {len(acct['change_order_rows'])} change orders)")
+        _progress("Scraping Chatter messages...")
 
         # 2. Navigate to Chatter tab
         chatter_tab = page.locator("a:has-text('Chatter'), span:has-text('Chatter')").first
@@ -238,8 +244,10 @@ def main() -> None:
             seen_posts.add(pid)
             saved_msgs += 1
             logging.debug("[TEXT %d/%d] Saved %s (pid=%s, author=%s, ts=%s, chars=%d)", idx, len(posts), fname, pid, post["author"], resolved_ts, len(post["text"]))
+            _progress("Scraping Chatter messages", idx, len(posts))
         seen_file.write_text(json.dumps(sorted(seen_posts), indent=2), encoding="utf-8")
         print(f"Saved {saved_msgs} new Chatter messages to {messages_dir} ({len(seen_posts)} total seen)")
+        _progress("Scanning photo posts...")
 
         # 4. Collect photo posts ("posted a file" / IMG_ / Download jpeg|png) and fetch details page for Last Modified & Owner
         photo_posts = page.evaluate(
@@ -282,6 +290,7 @@ def main() -> None:
         )
 
         print(f"Found {len(photo_posts)} photo posts.")
+        _progress(f"Preparing {len(photo_posts)} photo posts...")
         detail_page = context.new_page()
         downloaded = 0
         detail_page.close()

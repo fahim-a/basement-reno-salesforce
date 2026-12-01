@@ -121,6 +121,16 @@ def main() -> None:
     if not pending:
         return
 
+    base_url = OLLAMA_URL.rsplit("/api/", 1)[0]
+    try:
+        tags = requests.get(f"{base_url}/api/tags", timeout=10).json().get("models", [])
+        if not any(m.get("name") == MODEL or m.get("name", "").startswith(f"{MODEL}:") for m in tags):
+            print(f"Pulling Ollama model {MODEL}...", flush=True)
+            (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "analyze", "done": 0, "total": 0, "detail": f"Pulling Ollama model {MODEL}..."}), encoding="utf-8")
+            requests.post(f"{base_url}/api/pull", json={"name": MODEL, "stream": False}, timeout=1800).raise_for_status()
+    except Exception as e:
+        print(f"Warning: could not verify/pull Ollama model {MODEL}: {e}", flush=True)
+
     chatter = load_chatter_by_date()
     started = time.monotonic()
     lock = threading.Lock()
@@ -133,12 +143,13 @@ def main() -> None:
                 with lock:
                     meta[name] = result
                     META_FILE.write_text(json.dumps(meta, indent=2), encoding="utf-8")
-                    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "analyze", "done": idx, "total": len(pending)}), encoding="utf-8")
+                    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "analyze", "done": idx, "total": len(pending), "detail": "Analyzing photos"}), encoding="utf-8")
                 print(f"[{idx}/{len(pending)}] {name} -> {result.get('phase')} | {result.get('caption')}", flush=True)
             except Exception as exc:
                 print(f"[WARN] {p.name}: {exc}", flush=True)
 
     (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "idle", "done": len(pending), "total": len(pending)}), encoding="utf-8")
+    (DIST_DIR / "last_analysis.json").write_text(json.dumps({"model": MODEL, "analyzed": len(meta), "pending": len(pending), "elapsed_s": round(elapsed, 1)}), encoding="utf-8")
     elapsed = time.monotonic() - started
     phases = collections.Counter(v.get("phase", "Other") for v in meta.values())
     analysis_stats = {
