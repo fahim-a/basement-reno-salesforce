@@ -708,6 +708,34 @@ def main() -> None:
                 "caption": m_info.get("caption", ""),
             })
 
+    user_posts_file = DIST_DIR / "user_data" / "posts.json"
+    user_photos_dir = DIST_DIR / "user_data" / "photos"
+    if user_posts_file.exists():
+        for up in json.loads(user_posts_file.read_text(encoding="utf-8")):
+            day = up.get("date") or "unknown_date"
+            if up.get("body"):
+                days_data[day]["messages"].append({
+                    "author": up.get("author") or "Homeowner",
+                    "time": up.get("time") or "",
+                    "body": up.get("body", ""),
+                    "is_user": True,
+                })
+            for ph in up.get("photos") or []:
+                fname = ph.get("name")
+                src_p = user_photos_dir / fname if fname else None
+                if src_p and src_p.is_file():
+                    dest_dir = TIMELINE_DIR / day / "photos"
+                    dest_dir.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src_p, dest_dir / fname)
+                    m_info = photo_meta.get(fname, {})
+                    days_data[day]["photos"].append({
+                        "name": fname,
+                        "rel": f"{day}/photos/{fname}",
+                        "phase": m_info.get("phase", ""),
+                        "room": m_info.get("room", ""),
+                        "caption": ph.get("caption") or m_info.get("caption", ""),
+                    })
+
     ordered_days = [
         {"date": d, "messages": days_data[d]["messages"], "photos": days_data[d]["photos"]}
         for d in sorted(days_data.keys())

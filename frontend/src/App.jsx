@@ -137,8 +137,9 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
   const [optSync, setOptSync] = useState(true);
   const [optAnalyze, setOptAnalyze] = useState(true);
   const resetAllData = () => {
-    if (!window.confirm('Clear all downloaded posts, photos, and analysis metadata?')) return;
-    fetch('/api/reset', { method: 'POST' })
+    if (!window.confirm('Clear all downloaded portal posts, photos, and analysis metadata?')) return;
+    const keepUser = window.confirm('Keep your custom user posts & uploaded photos?\n\nOK = Keep user data\nCancel = Delete everything');
+    fetch('/api/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keep_user_data: keepUser }) })
       .then(r => { if (!r.ok) throw new Error(); setCfgMsg('All data cleared.'); sessionStorage.setItem('openSettings', '1'); setTimeout(() => window.location.reload(), 600); })
       .catch(() => setCfgMsg('Failed (requires src/server.py)'));
   };
@@ -463,6 +464,89 @@ const HelpModal = React.memo(function HelpModal({ onClose }) {
   );
 });
 
+const AddPostModal = React.memo(function AddPostModal({ onClose }) {
+  const now = new Date();
+  const [author, setAuthor] = useState('Homeowner');
+  const [date, setDate] = useState(now.toISOString().slice(0, 10));
+  const [time, setTime] = useState(now.toTimeString().slice(0, 5));
+  const [body, setBody] = useState('');
+  const [photos, setPhotos] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState('');
+
+  const onFiles = (e) => {
+    const files = Array.from(e.target.files || []);
+    files.forEach(f => {
+      const reader = new FileReader();
+      reader.onload = () => setPhotos(prev => [...prev, { name: f.name, dataUrl: reader.result, caption: '' }]);
+      reader.readAsDataURL(f);
+    });
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!body.trim() && photos.length === 0) { setErr('Add a message or at least one photo.'); return; }
+    setSaving(true); setErr('');
+    fetch('/api/posts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ author, date, time, body, photos }),
+    })
+      .then(r => { if (!r.ok) throw new Error(); window.location.reload(); })
+      .catch(() => { setErr('Failed to save post (requires src/server.py).'); setSaving(false); });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+      <form onSubmit={submit} className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-3 text-xs" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <span className="text-base font-bold text-white">Add Post / Photos</span>
+          <button type="button" onClick={onClose} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <label className="block">
+            <span className="text-slate-300">Author</span>
+            <input type="text" value={author} onChange={e => setAuthor(e.target.value)} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+          </label>
+          <label className="block">
+            <span className="text-slate-300">Date</span>
+            <input type="date" value={date} onChange={e => setDate(e.target.value)} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+          </label>
+          <label className="block">
+            <span className="text-slate-300">Time</span>
+            <input type="time" value={time} onChange={e => setTime(e.target.value)} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+          </label>
+        </div>
+        <label className="block">
+          <span className="text-slate-300">Comment / Update</span>
+          <textarea rows={3} value={body} onChange={e => setBody(e.target.value)} placeholder="Write a note, site update, or comment..." className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+        </label>
+        <label className="block">
+          <span className="text-slate-300">Photos (single or batch)</span>
+          <input type="file" accept="image/*" multiple onChange={onFiles} className="mt-1 block w-full text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700" />
+        </label>
+        {photos.length > 0 && (
+          <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+            {photos.map((p, i) => (
+              <div key={i} className="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800">
+                <img src={p.dataUrl} alt="" className="w-12 h-12 object-cover rounded shrink-0" />
+                <input type="text" value={p.caption} onChange={e => setPhotos(prev => prev.map((x, idx) => idx === i ? { ...x, caption: e.target.value } : x))} placeholder="Optional description (AI will generate if blank)" className="flex-1 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-100" />
+                <button type="button" onClick={() => setPhotos(prev => prev.filter((_, idx) => idx !== i))} className="px-2 py-1 rounded bg-slate-800 hover:bg-rose-900 text-slate-300">&times;</button>
+              </div>
+            ))}
+          </div>
+        )}
+        {err && <p className="text-rose-400">{err}</p>}
+        <div className="flex justify-end gap-2 pt-1">
+          <button type="submit" disabled={saving} className="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium disabled:opacity-50">
+            {saving ? 'Saving...' : 'Save Post'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+});
+
 export default function App() {
   window.TIMELINE_DATA = window.TIMELINE_DATA || { days: [], total_days: 0, total_messages: 0, total_photos: 0, has_summary: false, summary_rows: [], payment_rows: [], change_order_rows: [] };
   const days = window.TIMELINE_DATA.days;
@@ -482,6 +566,7 @@ export default function App() {
     return open;
   });
   const [showHelp, setShowHelp] = useState(false);
+  const [showAddPost, setShowAddPost] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
 
@@ -663,6 +748,10 @@ export default function App() {
           </button>
           {isHttp && (
             <div className="flex gap-2 no-print">
+              <button onClick={() => setShowAddPost(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 transition">
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Post
+              </button>
               <button onClick={exportPdf} disabled={exportingPdf} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition disabled:opacity-50">
                 <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6M9 15l3 3 3-3"/></svg>
                 {exportingPdf ? 'Exporting...' : 'Export PDF'}
@@ -682,6 +771,7 @@ export default function App() {
       </header>
       {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
       {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
+      {showAddPost && <AddPostModal onClose={() => setShowAddPost(false)} />}
       {exportStatus && (
         <div className="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-xl bg-slate-900 border border-sky-700/60 text-xs text-sky-300 shadow-xl">
           {exportStatus}

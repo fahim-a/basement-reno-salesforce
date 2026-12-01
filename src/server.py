@@ -142,12 +142,17 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, {"ok": True, "cancelled": cancelled})
         if self.path == "/api/reset":
             import shutil
+            n = int(self.headers.get("Content-Length", "0") or 0)
+            body = json.loads(self.rfile.read(n).decode("utf-8")) if n > 0 else {}
+            keep_user = body.get("keep_user_data", True)
             dist = BASE_DIR / "dist"
             if (dist / "raw_downloads").exists():
                 shutil.rmtree(dist / "raw_downloads")
             for f in ("seen_posts.json", "last_analysis.json", "photo_metadata.json"):
                 if (dist / f).exists():
                     (dist / f).unlink()
+            if not keep_user and (dist / "user_data").exists():
+                shutil.rmtree(dist / "user_data")
             tl = dist / "timeline"
             if (tl / "data.js").exists():
                 (tl / "data.js").unlink()
@@ -155,8 +160,46 @@ class Handler(SimpleHTTPRequestHandler):
                 for d in tl.iterdir():
                     if d.is_dir() and len(d.name) == 10 and d.name[4] == "-" and d.name[7] == "-":
                         shutil.rmtree(d)
+            if keep_user and (dist / "user_data" / "posts.json").exists():
+                subprocess.run([sys.executable, str(BASE_DIR / "src" / "build_timeline.py")], check=False)
             (dist / "progress.json").write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": "Cleared"}), encoding="utf-8")
             return self._json(200, {"ok": True})
+        if self.path == "/api/posts":
+            import base64, re, time
+            n = int(self.headers.get("Content-Length", "0") or 0)
+            body = json.loads(self.rfile.read(n).decode("utf-8")) if n > 0 else {}
+            udir = BASE_DIR / "dist" / "user_data"
+            pdir = udir / "photos"
+            pdir.mkdir(parents=True, exist_ok=True)
+            posts_file = udir / "posts.json"
+            posts = json.loads(posts_file.read_text(encoding="utf-8")) if posts_file.exists() else []
+            meta_file = BASE_DIR / "dist" / "photo_metadata.json"
+            meta = json.loads(meta_file.read_text(encoding="utf-8")) if meta_file.exists() else {}
+            saved_photos = []
+            for idx, ph in enumerate(body.get("photos") or []):
+                raw_b64 = ph.get("dataUrl", "").split(",", 1)[-1]
+                if not raw_b64:
+                    continue
+                safe = re.sub(r"[^A-Za-z0-9._-]", "_", ph.get("name") or f"photo_{idx}.jpg")
+                fname = f"user_{int(time.time())}_{idx}_{safe}"
+                (pdir / fname).write_bytes(base64.b64decode(raw_b64))
+                cap = (ph.get("caption") or "").strip()
+                saved_photos.append({"name": fname, "caption": cap})
+                if cap:
+                    meta[fname] = {"phase": "User Upload", "room": "", "caption": cap}
+            if meta:
+                meta_file.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            posts.append({
+                "id": f"user_{int(time.time() * 1000)}",
+                "author": (body.get("author") or "Homeowner").strip(),
+                "date": (body.get("date") or "").strip(),
+                "time": (body.get("time") or "").strip(),
+                "body": (body.get("body") or "").strip(),
+                "photos": saved_photos,
+            })
+            posts_file.write_text(json.dumps(posts, indent=2), encoding="utf-8")
+            subprocess.run([sys.executable, str(BASE_DIR / "src" / "build_timeline.py")], check=True)
+            return self._json(201, {"ok": True})
         self._json(404, {"error": "Not found"})
 
 

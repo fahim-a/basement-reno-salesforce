@@ -117,7 +117,11 @@ def main() -> None:
     if args.force and META_FILE.exists():
         META_FILE.unlink()
     meta = {} if args.force else (json.loads(META_FILE.read_text(encoding="utf-8")) if META_FILE.exists() else {})
-    photos = sorted(p for p in PHOTOS_DIR.iterdir() if p.is_file())
+    user_photos_dir = DIST_DIR / "user_data" / "photos"
+    photos = sorted(
+        [p for p in PHOTOS_DIR.iterdir() if p.is_file()]
+        + ([p for p in user_photos_dir.iterdir() if p.is_file()] if user_photos_dir.exists() else [])
+    )
     pending = photos if args.force else [p for p in photos if p.name not in meta]
     print(f"Found {len(photos)} photos ({len(pending)} pending local {MODEL} analysis, {WORKERS} workers).", flush=True)
     if not pending:
