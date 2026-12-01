@@ -226,6 +226,7 @@ def main() -> None:
                     const headerMatch = (el.innerText || '').match(/—\\s*([^(\\n]+)/);
                     if (headerMatch) author = headerMatch[1].trim();
                     author = author.replace(/\\s*\\(.*?\\)/g, '').trim() || 'Unknown';
+                    if (author.length > 50) author = 'Unknown';
                     const ts = (timeEl?.innerText || 'unknown_date').trim();
                     const postId = el.getAttribute('data-feed-item-id') || el.getAttribute('data-id') || el.id || '';
                     if (text) out.push({ id: postId, author, ts, text });
