@@ -90,8 +90,10 @@ def analyze_one(path: Path, max_dim: int | None, chatter: dict[str, str]) -> tup
     }
     resp = requests.post(OLLAMA_URL, json=payload, timeout=120)
     resp.raise_for_status()
-    logging.debug("%s analyzed in %.2fs (b64=%d chars)", path.name, time.monotonic() - t0, len(b64))
-    return path.name, json.loads(resp.json()["response"])
+    data = resp.json()
+    pt, et = data.get("prompt_eval_count", 0), data.get("eval_count", 0)
+    logging.debug("%s analyzed in %.2fs (b64=%d chars, tokens=%d+%d)", path.name, time.monotonic() - t0, len(b64), pt, et)
+    return path.name, json.loads(data["response"]), pt, et
 
 
 def main() -> None:
@@ -132,25 +134,31 @@ def main() -> None:
         print(f"Warning: could not verify/pull Ollama model {MODEL}: {e}", flush=True)
 
     chatter = load_chatter_by_date()
+    logging.getLogger("PIL").setLevel(logging.WARNING)
     started = time.monotonic()
     lock = threading.Lock()
+    prompt_tokens = 0
+    eval_tokens = 0
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         futures = {pool.submit(analyze_one, p, max_dim, chatter): p for p in pending}
         for idx, fut in enumerate(as_completed(futures), start=1):
             p = futures[fut]
             try:
-                name, result = fut.result()
+                name, result, pt, et = fut.result()
                 with lock:
                     meta[name] = result
+                    prompt_tokens += pt
+                    eval_tokens += et
                     META_FILE.write_text(json.dumps(meta, indent=2), encoding="utf-8")
                     (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "analyze", "done": idx, "total": len(pending), "detail": "Analyzing photos"}), encoding="utf-8")
                 print(f"[{idx}/{len(pending)}] {name} -> {result.get('phase')} | {result.get('caption')}", flush=True)
             except Exception as exc:
                 print(f"[WARN] {p.name}: {exc}", flush=True)
 
-    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "idle", "done": len(pending), "total": len(pending)}), encoding="utf-8")
-    (DIST_DIR / "last_analysis.json").write_text(json.dumps({"model": MODEL, "analyzed": len(meta), "pending": len(pending), "elapsed_s": round(elapsed, 1)}), encoding="utf-8")
     elapsed = time.monotonic() - started
+    total_tokens = prompt_tokens + eval_tokens
+    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "idle", "done": len(pending), "total": len(pending)}), encoding="utf-8")
+    (DIST_DIR / "last_analysis.json").write_text(json.dumps({"model": MODEL, "analyzed": len(meta), "pending": len(pending), "elapsed_s": round(elapsed, 1), "prompt_tokens": prompt_tokens, "eval_tokens": eval_tokens, "total_tokens": total_tokens}), encoding="utf-8")
     phases = collections.Counter(v.get("phase", "Other") for v in meta.values())
     analysis_stats = {
         "model": MODEL,
@@ -158,6 +166,9 @@ def main() -> None:
         "workers": WORKERS,
         "max_image_dim": max_dim,
         "elapsed_seconds": round(elapsed, 1),
+        "prompt_tokens": prompt_tokens,
+        "eval_tokens": eval_tokens,
+        "total_tokens": total_tokens,
         "phases": dict(phases.most_common()),
     }
     logging.debug("============================================================")

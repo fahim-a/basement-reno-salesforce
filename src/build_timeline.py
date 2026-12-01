@@ -84,6 +84,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     const SettingsModal = React.memo(function SettingsModal({ onClose }) {
       const defCfg = { OLLAMA_MODEL: 'qwen3-vl:2b', OLLAMA_URL: 'http://localhost:11434/api/generate', SF_LOGIN_URL: '', SF_USERNAME: '', SF_PASSWORD: '' };
       const HISTORY_KEY = 'reno_sync_history';
+      const fmtDur = (s) => {
+        if (s == null) return '';
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = Math.floor(s % 60);
+        return h > 0 ? `${h}h ${m}m ${r}s` : m > 0 ? `${m}m ${r}s` : `${r}s`;
+      };
       const loadHistory = () => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; } };
       const saveHistory = (list) => { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 20))); } catch {} };
       const [cfg, setCfg] = useState(defCfg);
@@ -95,6 +100,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const [showHistory, setShowHistory] = useState(false);
       const [showLogs, setShowLogs] = useState(false);
       const [debugLogs, setDebugLogs] = useState([]);
+      const [ollamaOk, setOllamaOk] = useState(null);
       const fetchLogs = () => fetch('/api/logs').then(r => r.json()).then(d => setDebugLogs(d.lines || [])).catch(() => {});
       useEffect(() => {
         if (!showLogs) return;
@@ -109,6 +115,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
       useEffect(() => {
         fetch('/api/settings').then(r => r.json()).then(d => { const merged = { ...defCfg, ...d }; setCfg(merged); setInitialCfg(merged); }).catch(() => {});
+        fetch('/api/ollama').then(r => r.json()).then(d => setOllamaOk(!!d.ok)).catch(() => setOllamaOk(false));
         fetch('/api/progress').then(r => r.json()).then(p => {
           if (p && p.stage && p.stage !== 'idle') {
             setCfgMsg(p.total ? `${p.detail || p.stage}: ${p.done} of ${p.total}...` : (p.detail || 'Sync in progress...'));
@@ -162,10 +169,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               updateEntry({ status: p.detail === 'Cancelled' ? 'cancelled' : 'complete', detail: msg, durationSec: Math.round((Date.now() - entryId) / 1000) });
             } else if (p.total) {
               const msg = `${p.detail || p.stage}: ${p.done} of ${p.total}...`;
-              setCfgMsg(msg);
+              setCfgMsg(`${msg} (${fmtDur(Math.round((Date.now() - entryId) / 1000))})`);
               updateEntry({ detail: msg });
             } else if (p.detail) {
-              setCfgMsg(p.detail);
+              setCfgMsg(`${p.detail} (${fmtDur(Math.round((Date.now() - entryId) / 1000))})`);
               updateEntry({ detail: p.detail });
             }
           }).catch(() => {});
@@ -230,7 +237,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </label>
               </div>
               <div className="space-y-3 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">AI Photo Analysis</div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">AI Photo Analysis</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${ollamaOk === true ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : ollamaOk === false ? 'bg-rose-950 text-rose-400 border-rose-800/60' : 'bg-slate-900 text-slate-400 border-slate-700'}`}>
+                    Ollama: {ollamaOk === true ? 'Online' : ollamaOk === false ? 'Offline' : 'Checking...'}
+                  </span>
+                </div>
                 <label className="block" title="2b/4b: fast on CPU or iGPU (~2-3GB). 8b: sharper tools/surfaces (8GB+ VRAM). 27b/32b: highest detail (24GB+ VRAM).">
                   <span className="text-slate-300">Vision Model</span>
                   <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
@@ -311,7 +323,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             <div className="text-[11px] text-slate-500">{new Date(h.startedAt).toLocaleString()}</div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
-                            {h.durationSec != null && <span className="text-[11px] text-slate-400">{h.durationSec}s</span>}
+                            {h.durationSec != null && <span className="text-[11px] text-slate-400">{fmtDur(h.durationSec)}</span>}
                             <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${h.status === 'complete' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/60' : h.status === 'cancelled' ? 'bg-amber-950 text-amber-400 border border-amber-800/60' : 'bg-sky-950 text-sky-400 border border-sky-800/60'}`}>
                               {h.status}
                             </span>
@@ -708,14 +720,18 @@ def main() -> None:
         "change_order_rows": change_order_rows,
         "days": ordered_days,
     }
-    html = HTML_TEMPLATE.replace("__TIMELINE_JSON__", json.dumps(payload))
-    (TIMELINE_DIR / "index.html").write_text(html, encoding="utf-8")
+    (TIMELINE_DIR / "data.js").write_text(f"window.TIMELINE_DATA = {json.dumps(payload)};\n", encoding="utf-8")
     detail = "Complete"
     la_file = DIST_DIR / "last_analysis.json"
     if la_file.exists():
         try:
             la = json.loads(la_file.read_text(encoding="utf-8"))
-            detail = f"Complete ({la.get('analyzed', 0)}/{len(all_photos)} analyzed, {la.get('model', '')}, {la.get('elapsed_s', 0)}s)"
+            es = int(la.get("elapsed_s", 0))
+            eh, em, er = es // 3600, (es % 3600) // 60, es % 60
+            dur = f"{eh}h {em}m {er}s" if eh else (f"{em}m {er}s" if em else f"{er}s")
+            tok = la.get("total_tokens", 0)
+            tok_str = f", {tok/1000:.1f}k tokens" if tok else ""
+            detail = f"Complete ({la.get('analyzed', 0)}/{len(all_photos)} analyzed, {la.get('model', '')}, {dur}{tok_str})"
         except Exception:
             pass
     (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": detail}), encoding="utf-8")

@@ -45,6 +45,18 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/settings":
             vals = dotenv_values(ENV_FILE) if ENV_FILE.exists() else {}
             return self._json(200, {k: vals.get(k) or os.getenv(k) or DEFAULTS.get(k, "") for k in KEYS})
+        if self.path == "/api/ollama":
+            import urllib.request
+            vals = dotenv_values(ENV_FILE) if ENV_FILE.exists() else {}
+            url = vals.get("OLLAMA_URL") or os.getenv("OLLAMA_URL") or DEFAULTS["OLLAMA_URL"]
+            base = url.rsplit("/api/", 1)[0]
+            try:
+                with urllib.request.urlopen(f"{base}/api/tags", timeout=2) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+                    models = [m.get("name", "") for m in data.get("models", [])]
+                    return self._json(200, {"ok": r.status == 200, "models": models})
+            except Exception:
+                return self._json(200, {"ok": False, "models": []})
         super().do_GET()
 
     def do_POST(self) -> None:

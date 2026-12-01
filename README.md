@@ -15,7 +15,8 @@ Contractor portals are temporary — once a renovation wraps up, portal access o
 - `src/run.py` — Single entrypoint that runs `sync_portal.py` → `analyze_photos.py` → `build_timeline.py`.
 - `src/sync_portal.py` — Logs into Salesforce via Playwright, extracts `account_summary.json` from DOM tables, batch-downloads new Chatter posts and photos (`8` workers) into `dist/raw_downloads/`, and tracks seen post/photo IDs in `dist/seen_posts.json`.
 - `src/analyze_photos.py` — Optionally resizes photos in memory (`768px` max) and analyzes them in parallel (`4` workers) via local Ollama, caching results in `dist/photo_metadata.json` and logging run metrics to `dist/debug.log`.
-- `src/build_timeline.py` — Generates `dist/timeline/index.html` and date-sorted photo folders in `dist/timeline/YYYY-MM-DD/`.
+- `src/build_timeline.py` — Generates `dist/timeline/data.js` and date-sorted photo folders in `dist/timeline/YYYY-MM-DD/`.
+- `frontend/` — Vite + React + Tailwind CSS v4 UI that builds into `dist/timeline/` (`index.html` + `assets/`, loading `data.js` so it works both via `http://localhost:8090` and standalone `file://`).
 - `src/server.py` — Lightweight HTTP server on port `8090` serving `dist/timeline/` with live `.env` Settings (`GET/POST /api/settings`) and background sync trigger (`POST /api/sync`).
 - `dist/` — Git-ignored runtime output directory (`raw_downloads/`, `timeline/`, `photo_metadata.json`, `seen_posts.json`, `debug.log`).
 
@@ -42,6 +43,8 @@ Clears `dist/photo_metadata.json` and re-analyzes every photo in `dist/raw_downl
 ```powershell
 python src/analyze_photos.py --force
 python src/build_timeline.py
+# If editing the React UI in frontend/:
+cd frontend && npm install && npm run build
 ```
 
 ### 4. Docker / Unraid Deployment (6-Hour Auto-Sync + LAN Hosting)
@@ -85,3 +88,6 @@ Then open `http://<SERVER-IP>:8090` on your LAN.
 
 ### Settings Dialog (Available via `src/server.py` / Docker)
 ![Settings Dialog](docs/images/settings_dialog.png)
+- **Ollama Status & Model Picker:** Live `Online` / `Offline` pill (`/api/ollama`) and color-coded vision model dropdown (`▸` green active, `●` blue installed, `○` red not installed with size/VRAM tooltips; auto-pulls missing models on analyze).
+- **Split-Button Sync & Cancel:** Run **Refresh All**, **Sync Portal Only**, **Analyze Photos Only**, or **Reset & Re-run All** (defaults to **Save & Reset & Refresh** when settings are modified), with **Cancel** (`/api/sync/cancel`) and automatic page reload on completion.
+- **Refresh History & Debug Log:** Browser `localStorage` history of the last 20 runs (`h/m/s` duration, token counts, expandable step logs) plus a live-refreshing `dist/debug.log` viewer (`/api/logs`).
