@@ -78,6 +78,7 @@ import { jsPDF } from 'jspdf';
       const timerRef = React.useRef(null);
       const activeEntryIdRef = React.useRef(null);
       const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
+      const hasPortalCfg = !!(cfg.SF_LOGIN_URL.trim() && cfg.SF_USERNAME.trim() && cfg.SF_PASSWORD.trim());
       useEffect(() => {
         fetch('/api/settings').then(r => r.json()).then(d => { const merged = { ...defCfg, ...d }; setCfg(merged); setInitialCfg(merged); }).catch(() => {});
         fetch('/api/ollama').then(r => r.json()).then(d => { setOllamaOk(!!d.ok); setInstalledModels(d.models || []); }).catch(() => setOllamaOk(false));
