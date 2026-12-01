@@ -221,7 +221,8 @@ def main() -> None:
                     const timeEl = el.querySelector('.feeditemtimestamp, .cuf-timestamp, time, a[title*=":"]');
                     const bodyEl = el.querySelector('.feeditemtext, .cuf-body, .feeditemcommentbody');
                     const text = (bodyEl?.innerText || el.innerText || '').trim();
-                    let author = (authorEl?.innerText || 'Unknown').trim().split('\\n')[0];
+                    let author = (authorEl?.innerText || '').trim().split('\\n')[0];
+                    if (!author) author = (el.innerText || '').trim().split('\\n')[0];
                     const headerMatch = (el.innerText || '').match(/—\\s*([^(\\n]+)/);
                     if (headerMatch) author = headerMatch[1].trim();
                     author = author.replace(/\\s*\\(.*?\\)/g, '').trim() || 'Unknown';
