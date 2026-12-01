@@ -62,6 +62,8 @@ Copy `.env.example` to `.env` and fill in your credentials:
 
 ### Vision Analyzer (`src/analyze_photos.py`)
 - `MODEL` / `OLLAMA_MODEL` (default `"gemma3:27b"`, or `"qwen3-vl:2b"` in `docker-compose.yml`) — Ollama vision model name.
+  - **Standalone:** Set `OLLAMA_MODEL` before running (e.g., `$env:OLLAMA_MODEL="qwen3-vl:8b"; python src/run.py`).
+  - **Docker:** Update `OLLAMA_MODEL` and the `ollama pull` / `healthcheck` model name in `docker-compose.yml`, then run `docker compose up -d`.
 - `OLLAMA_URL` (default `"http://localhost:11434/api/generate"`, or `"http://ollama:11434/api/generate"` in Docker) — Ollama endpoint.
 - `MAX_IMAGE_DIM` (default `1024`) — Max pixel dimension for in-memory JPEG resizing before inference.
 - `WORKERS` (default `4`) — Concurrent `ThreadPoolExecutor` worker count.
