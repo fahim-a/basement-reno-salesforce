@@ -99,6 +99,6 @@ Then open `http://<SERVER-IP>:8090` on your LAN.
 
 ### Settings Dialog (Available via `src/server.py` / Docker)
 ![Settings Dialog](docs/images/settings_dialog.png)
-- **Ollama Status & Model Picker:** Live `Online` / `Offline` pill (`/api/ollama`) and color-coded vision model dropdown (`▸` green active, `●` blue installed, `○` red not installed with size/VRAM tooltips; auto-pulls missing models on analyze).
-- **Split-Button Sync & Cancel:** Run **Refresh All**, **Sync Portal Only**, **Analyze Photos Only**, or **Reset & Re-run All** (defaults to **Save & Reset & Refresh** when settings are modified), with **Cancel** (`/api/sync/cancel`) and automatic page reload on completion.
-- **Refresh History & Debug Log:** Browser `localStorage` history of the last 20 runs (`h/m/s` duration, token counts, expandable step logs) plus a live-refreshing `dist/debug.log` viewer (`/api/logs`).
+- **Ollama Status & Model Picker:** Live `Online` / `Offline` pill (`/api/ollama`), color-coded vision model dropdown (`▸` green active, `●` blue installed, `○` red not installed with size/VRAM tooltips; auto-pulls missing models on analyze), plus **Workers**, **Max Dim**, and **Temp** tuning inputs.
+- **Split-Button Sync & Cancel:** Run **Refresh All**, **Sync Portal Only**, **Analyze Photos Only**, or **Reset & Re-run All** (defaults to **Save & Reset & Refresh** when settings are modified; disabled until portal credentials are set), with **Cancel** (`/api/sync/cancel`) and automatic page reload on completion.
+- **Refresh History, Debug Log, Help & PDF Export:** Browser `localStorage` history of the last 20 runs (`h/m/s` duration, token counts, expandable step logs), live-refreshing `dist/debug.log` viewer (`/api/logs`), live **Help** modal (`README.md`), and client-side **Export PDF** (`jspdf`).
