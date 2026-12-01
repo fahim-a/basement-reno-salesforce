@@ -53,7 +53,49 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white">Before / After Comparison</h3>
               <button onClick={onClose} className="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+              {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
             </div>
+          )}
+
+        </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <select value={leftIdx} onChange={(e) => setLeftIdx(Number(e.target.value))} className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
                 {photos.map((p, i) => <option key={p.rel} value={i}>Before: {p.date} — {p.name}</option>)}
@@ -61,16 +103,226 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <select value={rightIdx} onChange={(e) => setRightIdx(Number(e.target.value))} className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
                 {photos.map((p, i) => <option key={p.rel} value={i}>After: {p.date} — {p.name}</option>)}
               </select>
+              {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
             </div>
+          )}
+
+        </div>
             <div className="relative w-full h-[60vh] overflow-hidden rounded-xl bg-black select-none">
               <img src={right.rel} alt={right.name} className="absolute inset-0 w-full h-full object-contain" />
               <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
                 <img src={left.rel} alt={left.name} className="w-full h-full object-contain" />
+                {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
               </div>
-              <div className="absolute top-0 bottom-0 w-0.5 bg-sky-400 pointer-events-none" style={{ left: `${split}%` }} />
             </div>
+          )}
+
+        </div>
+              <div className="absolute top-0 bottom-0 w-0.5 bg-sky-400 pointer-events-none" style={{ left: `${split}%` }} />
+              {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
             <input type="range" min="0" max="100" value={split} onChange={(e) => setSplit(Number(e.target.value))} className="w-full accent-sky-500" />
-          </div>
+            {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+          {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
         </div>
       );
     }
@@ -87,6 +339,30 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const [playing, setPlaying] = useState(false);
       const [showSummary, setShowSummary] = useState(false);
       const [summaryTab, setSummaryTab] = useState('summary');
+      const [showSettings, setShowSettings] = useState(false);
+      const [cfg, setCfg] = useState({ OLLAMA_MODEL: 'qwen3-vl:2b', MAX_IMAGE_DIM: '1024', SF_LOGIN_URL: '', SF_USERNAME: '', SF_PASSWORD: '' });
+      const [cfgMsg, setCfgMsg] = useState('');
+      const isHttp = window.location.protocol.startsWith('http');
+
+      const openSettings = () => {
+        setShowSettings(true);
+        setCfgMsg('');
+        if (isHttp) {
+          fetch('/api/settings').then(r => r.json()).then(d => setCfg(prev => ({ ...prev, ...d }))).catch(() => {});
+        }
+      };
+
+      const saveSettings = (runSync) => {
+        setCfgMsg('Saving...');
+        fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) })
+          .then(r => r.json())
+          .then(() => {
+            if (!runSync) { setCfgMsg('Saved to .env'); return; }
+            setCfgMsg('Saved. Sync started in background...');
+            return fetch('/api/sync', { method: 'POST' });
+          })
+          .catch(() => setCfgMsg('Failed (requires src/server.py)'));
+      };
       const [showCompare, setShowCompare] = useState(false);
 
       const allPhotosChrono = useMemo(() => {
@@ -156,11 +432,56 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div className="max-w-6xl mx-auto px-4 py-8">
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-5">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">Basement Renovation Timeline</h1>
+              <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
+                <img src="icon.svg" alt="" className="w-7 h-7 rounded-md" />
+                Basement Renovation Timeline
+              </h1>
               <p className="text-sm text-slate-400 mt-1">
                 {window.TIMELINE_DATA.total_days} days · {window.TIMELINE_DATA.total_messages} updates · {window.TIMELINE_DATA.total_photos} photos
               </p>
+              {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
             </div>
+          )}
+
+        </div>
             <div className="flex flex-wrap items-center gap-2">
               {window.TIMELINE_DATA.has_summary && (
                 <button onClick={() => setShowSummary(!showSummary)} className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition ${showSummary ? 'bg-sky-600 border-sky-500 text-white' : 'bg-emerald-600/20 hover:bg-emerald-600/30 border-emerald-500/40 text-emerald-300'}`}>
@@ -175,7 +496,54 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <button onClick={() => setNewestFirst(!newestFirst)} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
                 Order: {newestFirst ? 'Newest First' : 'Oldest First'}
               </button>
+              {isHttp && (
+                <button onClick={openSettings} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+                  Settings
+                </button>
+              )}
+              {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
             </div>
+          )}
+
+        </div>
           </header>
 
           {showSummary ? (
@@ -186,8 +554,92 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                   <button onClick={() => setSummaryTab('summary')} className={`text-xs px-2.5 py-1 rounded-lg ${summaryTab === 'summary' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>Summary</button>
                   <button onClick={() => setSummaryTab('payments')} className={`text-xs px-2.5 py-1 rounded-lg ${summaryTab === 'payments' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>Payments ({(window.TIMELINE_DATA.payment_rows || []).length})</button>
                   <button onClick={() => setSummaryTab('changes')} className={`text-xs px-2.5 py-1 rounded-lg ${summaryTab === 'changes' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>Change Orders ({(window.TIMELINE_DATA.change_order_rows || []).length})</button>
+                  {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
                 </div>
               </div>
+            </div>
+          )}
+
+        </div>
+                {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
               {summaryTab === 'summary' ? (
                 <table className="w-full text-sm border-collapse">
                   <tbody>
@@ -227,9 +679,93 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                       ))}
                     </tbody>
                   </table>
+                  {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
                 </div>
-              )}
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
             </div>
+          )}
+
+        </div>
+              )}
+              {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
           ) : (<>
           {/* Search & Date Range Filter Bar */}
           <div className="flex flex-wrap items-center gap-2.5 mb-6 pb-4 border-b border-slate-800/80">
@@ -251,15 +787,141 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               {(dateFrom || dateTo) && (
                 <button onClick={() => { setDateFrom(''); setDateTo(''); }} className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300">All Dates</button>
               )}
+              {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
             </div>
+          )}
+
+        </div>
             <div className="flex rounded-lg border border-slate-700 overflow-hidden text-xs">
               {[['all', 'All'], ['messages', 'Updates Only'], ['photos', 'Photos Only']].map(([k, label]) => (
                 <button key={k} onClick={() => setViewMode(k)} className={`px-2.5 py-1.5 ${viewMode === k ? 'bg-sky-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'}`}>
                   {label}
                 </button>
               ))}
+              {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
             </div>
-          </div>
+          )}
+
+        </div>
+            {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
 
           <div className="space-y-10">
             {filteredDays.map((day) => (
@@ -274,11 +936,137 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
                           <span className="font-semibold text-emerald-400">{m.author}</span>
                           <span>{m.time}</span>
-                        </div>
-                        <pre className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">{m.body}</pre>
-                      </div>
-                    ))}
+                          {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
                   </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+                        <pre className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">{m.body}</pre>
+                        {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+                    ))}
+                    {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
                 )}
 
                 {day.photos.length > 0 && (
@@ -294,16 +1082,226 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                           <div className="flex items-center justify-between gap-1">
                             <span className="text-[11px] text-slate-400 truncate" title={p.name}>{p.name}</span>
                             {p.phase && <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">{p.phase}</span>}
-                          </div>
-                          {p.caption && <p className="text-[11px] text-slate-300 line-clamp-2 leading-snug">{p.caption}</p>}
-                        </div>
-                      </div>
-                    ))}
+                            {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
                   </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+                          {p.caption && <p className="text-[11px] text-slate-300 line-clamp-2 leading-snug">{p.caption}</p>}
+                          {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+                        {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+                    ))}
+                    {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
                 )}
               </section>
             ))}
-          </div>
+            {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
 
           {lightbox && (
             <div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4" onClick={() => { setLightbox(null); setPlaying(false); }}>
@@ -314,10 +1312,136 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </button>
                 <span>{lightbox.list[lightbox.idx].date ? `${lightbox.list[lightbox.idx].date} · ` : ''}{lightbox.list[lightbox.idx].name}</span>
                 <span className="text-slate-500">({lightbox.idx + 1} / {lightbox.list.length})</span>
+                {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
               </div>
             </div>
           )}
+
+        </div>
+              {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+          )}
           </>)}
+
+          {showSettings && (
+            <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+              <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <span className="text-base font-bold text-white">Settings</span>
+                  <button onClick={() => setShowSettings(false)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+                </div>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                    <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+                      <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
+                      <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
+                      <option value="qwen3-vl:8b">qwen3-vl:8b (Sharp / 8GB+ VRAM)</option>
+                      <option value="gemma3:27b">gemma3:27b (High-detail / 24GB+ VRAM)</option>
+                      <option value="qwen3-vl:32b">qwen3-vl:32b (Max detail / 24GB+ VRAM)</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-slate-400">SF_LOGIN_URL</span>
+                    <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-slate-400">SF_USERNAME</span>
+                      <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                    <label className="block">
+                      <span className="text-slate-400">SF_PASSWORD</span>
+                      <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                    </label>
+                  </div>
+                </div>
+                {cfgMsg && <p className="text-emerald-400">{cfgMsg}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => saveSettings(false)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Save</button>
+                  <button onClick={() => saveSettings(true)} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">Save &amp; Run Sync</button>
+                </div>
+              </div>
+            </div>
+          )}
 
         </div>
       );
@@ -334,6 +1458,9 @@ def main() -> None:
     if TIMELINE_DIR.exists():
         shutil.rmtree(TIMELINE_DIR)
     TIMELINE_DIR.mkdir(parents=True, exist_ok=True)
+    icon_src = BASE_DIR / "docs" / "images" / "icon.svg"
+    if icon_src.exists():
+        shutil.copy2(icon_src, TIMELINE_DIR / "icon.svg")
 
     has_summary = False
     summary_text = ""

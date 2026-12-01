@@ -7,4 +7,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ ./src/
 EXPOSE 8090
 
-CMD ["sh", "-c", "python -m http.server 8090 --directory /app/dist/timeline & while true; do python src/run.py || true; sleep 21600; done"]
+CMD ["sh", "-c", "python src/server.py & while true; do python src/run.py || true; sleep 21600; done"]
