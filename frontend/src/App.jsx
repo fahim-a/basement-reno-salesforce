@@ -134,7 +134,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
   const resetAllData = () => {
     if (!window.confirm('Clear all downloaded posts, photos, and analysis metadata?')) return;
     fetch('/api/reset', { method: 'POST' })
-      .then(r => { if (!r.ok) throw new Error(); setCfgMsg('All data cleared.'); setTimeout(() => window.location.reload(), 600); })
+      .then(r => { if (!r.ok) throw new Error(); setCfgMsg('All data cleared.'); sessionStorage.setItem('openSettings', '1'); setTimeout(() => window.location.reload(), 600); })
       .catch(() => setCfgMsg('Failed (requires src/server.py)'));
   };
   const timerRef = React.useRef(null);
@@ -470,7 +470,11 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   const [summaryTab, setSummaryTab] = useState('summary');
-  const [showSettings, setShowSettings] = useState(false);
+  const [showSettings, setShowSettings] = useState(() => {
+    const open = sessionStorage.getItem('openSettings') === '1';
+    if (open) sessionStorage.removeItem('openSettings');
+    return open;
+  });
   const [showHelp, setShowHelp] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
