@@ -279,7 +279,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">AI Photo Analysis</span>
               <div className="flex items-center gap-2">
-                <a href="https://github.com/ollama/ollama/blob/main/docs/api.md" target="_blank" rel="noreferrer" className="text-[11px] text-slate-400 hover:text-sky-400 underline">Docs &#8599;</a>
+                <a href="https://github.com/ollama/ollama/blob/main/docs/api.md" target="_blank" rel="noreferrer" className="px-2 py-0.5 rounded-full text-[10px] font-medium border bg-sky-950 text-sky-400 border-sky-800/60 hover:bg-sky-900/60">Ollama API</a>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${ollamaOk === true ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : ollamaOk === false ? 'bg-rose-950 text-rose-400 border-rose-800/60' : 'bg-slate-900 text-slate-400 border-slate-700'}`}>
                   Ollama: {ollamaOk === true ? 'Online' : ollamaOk === false ? 'Offline' : 'Checking...'}
                 </span>
