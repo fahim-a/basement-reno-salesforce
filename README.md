@@ -100,5 +100,7 @@ Then open `http://<SERVER-IP>:8090` on your LAN.
 ### Settings Dialog (Available via `src/server.py` / Docker)
 ![Settings Dialog](docs/images/settings_dialog.png)
 - **Ollama Status & Model Picker:** Live `Online` / `Offline` pill (`/api/ollama`), color-coded vision model dropdown (`▸` green active, `●` blue installed, `○` red not installed with size/VRAM tooltips; auto-pulls missing models on analyze), plus **Workers**, **Max Dim**, and **Temp** tuning inputs.
+  - **Pre-defined models:** `qwen3-vl:2b`, `qwen3-vl:4b`, `minicpm-v`, `qwen3-vl:8b`, `llama3.2-vision:11b`, `gemma3:12b`, `mistral-small3.1:24b`, `gemma3:27b`, `qwen3-vl:32b`.
+  - **Dynamic models:** Any other models currently installed on the configured Ollama server are also listed automatically (and refreshed whenever **Ollama URL** changes).
 - **Split-Button Sync & Cancel:** Run **Refresh All**, **Sync Portal Only**, **Analyze Photos Only**, or **Reset & Re-run All** (defaults to **Save & Reset & Refresh** when settings are modified; disabled until portal credentials are set), with **Cancel** (`/api/sync/cancel`) and automatic page reload on completion.
 - **Refresh History, Debug Log, Help & PDF Export:** Browser `localStorage` history of the last 20 runs (`h/m/s` duration, token counts, expandable step logs), live-refreshing `dist/debug.log` viewer (`/api/logs`), live **Help** modal (`README.md`), and client-side **Export PDF** (`jspdf`).
