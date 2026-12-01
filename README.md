@@ -20,6 +20,14 @@ Contractor portals are temporary — once a renovation wraps up, portal access o
 - `src/server.py` — Lightweight HTTP server on port `8090` serving `dist/timeline/` with live `.env` Settings (`GET/POST /api/settings`) and background sync trigger (`POST /api/sync`).
 - `dist/` — Git-ignored runtime output directory (`raw_downloads/`, `timeline/`, `photo_metadata.json`, `seen_posts.json`, `debug.log`).
 
+## Operation Modes
+
+| Mode | How to Run | Capabilities |
+| :--- | :--- | :--- |
+| **Docker / Unraid** *(recommended)* | `docker compose up -d` | Full UI on `:8090`, bundled Ollama, 6-hour auto-sync, live Settings/Sync/Cancel, Debug Log, Help, Export PDF |
+| **Local Server** | `python src/server.py` | Same full UI on `http://localhost:8090` using local Python + local/remote Ollama |
+| **Standalone (`file://`)** | Open `dist/timeline/index.html` | Read-only offline archive (timeline, photos, filters, Before/After, Export PDF; no live `/api/*` Settings/Sync) |
+
 ## Usage Scenarios
 
 ### 1. Incremental Sync (Daily / Weekly)
