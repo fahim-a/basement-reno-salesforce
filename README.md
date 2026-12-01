@@ -82,3 +82,6 @@ Then open `http://<SERVER-IP>:8090` on your LAN.
 
 ### Time-Lapse Slideshow
 ![Time-Lapse Slideshow](docs/images/time_lapse.png)
+
+### Settings Dialog (Available via `src/server.py` / Docker)
+![Settings Dialog](docs/images/settings_dialog.png)
