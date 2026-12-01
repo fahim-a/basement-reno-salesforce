@@ -1,7 +1,7 @@
 window.TIMELINE_DATA = {
   total_days: 2,
   total_messages: 2,
-  total_photos: 1,
+  total_photos: 4,
   has_summary: true,
   summary_rows: [
     { label: "Contract Total", value: "$45,000.00" },
@@ -19,7 +19,8 @@ window.TIMELINE_DATA = {
         { author: "Site Supervisor", timestamp: "2026-11-27 11:14 AM", body: "Site Visit - November 27, 2026\n\nDrywall Skim Coat = In Progress;\nPrime = Monday;\nPrime Check = Tuesday" }
       ],
       photos: [
-        { name: "timeline_overview.png", rel: "assets/demo_overview.png", phase: "Drywall", room: "Main Rec Room", caption: "Drywall skim coat in progress ahead of priming." }
+        { name: "demo_1.jpeg", rel: "demo_photos/demo_1.jpeg", phase: "Drywall", room: "Main Rec Room", caption: "Drywall skim coat and sanding progress." },
+        { name: "demo_2.jpeg", rel: "demo_photos/demo_2.jpeg", phase: "Drywall", room: "Hallway", caption: "Drywall finishing ahead of priming." }
       ]
     },
     {
@@ -27,7 +28,10 @@ window.TIMELINE_DATA = {
       messages: [
         { author: "Site Supervisor", timestamp: "2026-11-30 10:08 AM", body: "Site Visit - November 30, 2026\n\nPrime = In Progress;\nWaterproofing & Tiling = Today;\nFurr out Shower Wall & Finish w/ Drywall Prime = This Week" }
       ],
-      photos: []
+      photos: [
+        { name: "demo_3.jpeg", rel: "demo_photos/demo_3.jpeg", phase: "Paint", room: "Main Rec Room", caption: "Primer coat applied on walls." },
+        { name: "demo_4.jpeg", rel: "demo_photos/demo_4.jpeg", phase: "Tiling", room: "Bathroom", caption: "Bathroom waterproofing and tiling prep." }
+      ]
     }
   ]
 };
