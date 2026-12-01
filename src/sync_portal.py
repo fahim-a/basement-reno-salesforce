@@ -188,6 +188,12 @@ def main() -> None:
         page.wait_for_load_state("networkidle", timeout=60000)
         page.wait_for_timeout(3000)
 
+        group_link = page.locator("a:has-text('Percheron 288')").first
+        if group_link.count() > 0:
+            group_link.click()
+            page.wait_for_load_state("networkidle", timeout=60000)
+            page.wait_for_timeout(3000)
+
         # Keep scrolling and clicking "Show more" until the full Chatter history loads
         misses = 0
         for _ in range(100):
