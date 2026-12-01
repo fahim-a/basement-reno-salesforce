@@ -107,7 +107,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             </div>
             <div className="space-y-3">
               <label className="block">
-                <span className="text-slate-400">Vision Model (OLLAMA_MODEL)</span>
+                <span className="text-slate-400">Vision Model</span>
                 <select value={cfg.OLLAMA_MODEL} onChange={e => setCfg({ ...cfg, OLLAMA_MODEL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
                   <option value="qwen3-vl:2b">qwen3-vl:2b (Fast / CPU &amp; iGPU)</option>
                   <option value="qwen3-vl:4b">qwen3-vl:4b (Balanced)</option>
@@ -117,16 +117,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </select>
               </label>
               <label className="block">
-                <span className="text-slate-400">SF_LOGIN_URL</span>
+                <span className="text-slate-400">Salesforce Portal Login URL</span>
                 <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="block">
-                  <span className="text-slate-400">SF_USERNAME</span>
+                  <span className="text-slate-400">Portal Username</span>
                   <input type="text" value={cfg.SF_USERNAME} onChange={e => setCfg({ ...cfg, SF_USERNAME: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
                 </label>
                 <label className="block">
-                  <span className="text-slate-400">SF_PASSWORD</span>
+                  <span className="text-slate-400">Portal Password</span>
                   <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
                 </label>
               </div>
