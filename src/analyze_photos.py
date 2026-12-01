@@ -155,7 +155,8 @@ def main() -> None:
                     prompt_tokens += pt
                     eval_tokens += et
                     META_FILE.write_text(json.dumps(meta, indent=2), encoding="utf-8")
-                    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "analyze", "done": idx, "total": len(pending), "detail": "Analyzing photos"}), encoding="utf-8")
+                    tok_s = (prompt_tokens + eval_tokens) / max(0.1, time.monotonic() - started)
+                    (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "analyze", "done": idx, "total": len(pending), "detail": "Analyzing photos", "rate": f"{tok_s:.1f} tok/s"}), encoding="utf-8")
                 print(f"[{idx}/{len(pending)}] {name} -> {result.get('phase')} | {result.get('caption')}", flush=True)
             except Exception as exc:
                 print(f"[WARN] {p.name}: {exc}", flush=True)

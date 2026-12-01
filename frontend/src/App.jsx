@@ -200,7 +200,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
         } else if (p.total) {
           const elapsed = Math.max(1, Math.round((Date.now() - entryId) / 1000));
           const rate = p.done / elapsed;
-          const rateStr = p.done > 0 ? `, ${rate >= 1 ? rate.toFixed(1) + '/s' : (rate * 60).toFixed(1) + '/min'}` : '';
+          const rateStr = p.rate ? `, ${p.rate}` : (p.done > 0 ? `, ${rate >= 1 ? rate.toFixed(1) + '/s' : (rate * 60).toFixed(1) + '/min'}` : '');
           const msg = `${p.detail || p.stage}: ${p.done} of ${p.total}...`;
           setCfgMsg(`${msg} (${fmtDur(elapsed)}${rateStr})`);
           updateEntry({ detail: msg });

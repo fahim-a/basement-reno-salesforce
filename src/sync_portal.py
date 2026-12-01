@@ -134,8 +134,11 @@ def main() -> None:
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        def _progress(detail, done=0, total=0):
-            (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "sync", "done": done, "total": total, "detail": detail}), encoding="utf-8")
+        def _progress(detail, done=0, total=0, rate=None):
+            payload = {"stage": "sync", "done": done, "total": total, "detail": detail}
+            if rate:
+                payload["rate"] = rate
+            (DIST_DIR / "progress.json").write_text(json.dumps(payload), encoding="utf-8")
 
         context = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=2)
         page = context.new_page()
