@@ -282,7 +282,7 @@ import { jsPDF } from 'jspdf';
                         <div className="absolute right-0 bottom-full mb-1.5 w-56 rounded-xl bg-slate-900 border border-slate-700 shadow-xl py-1 z-20">
                           <button onClick={() => (isDirty ? save(true, 'all') : refreshData('all'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200">Refresh All (Sync + Analyze)</button>
                           <button onClick={() => (isDirty ? save(true, 'sync') : refreshData('sync'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200">Sync Portal Only (Posts &amp; Photos)</button>
-                          <button onClick={() => (isDirty ? save(true, 'analyze') : refreshData('analyze'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200">Analyze Photos Only</button>
+                          <button disabled={ollamaOk === false} onClick={() => (isDirty ? save(true, 'analyze') : refreshData('analyze'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed" title={ollamaOk === false ? 'Ollama is offline' : ''}>Analyze Photos Only</button>
                           <div className="my-1 border-t border-slate-800" />
                           <button onClick={() => (isDirty ? save(true, 'all', { reset: true, force: true }) : refreshData('all', { reset: true, force: true }))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-amber-400">Reset &amp; Re-run All</button>
                         </div>

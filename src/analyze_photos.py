@@ -125,13 +125,18 @@ def main() -> None:
 
     base_url = OLLAMA_URL.rsplit("/api/", 1)[0]
     try:
-        tags = requests.get(f"{base_url}/api/tags", timeout=10).json().get("models", [])
+        tags = requests.get(f"{base_url}/api/tags", timeout=5).json().get("models", [])
+    except Exception as e:
+        print(f"Ollama is offline/unreachable at {base_url} ({e}); skipping photo analysis.", flush=True)
+        (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "idle", "done": 0, "total": 0, "detail": "Skipped analysis (Ollama offline)"}), encoding="utf-8")
+        return
+    try:
         if not any(m.get("name") == MODEL or m.get("name", "").startswith(f"{MODEL}:") for m in tags):
             print(f"Pulling Ollama model {MODEL}...", flush=True)
             (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "analyze", "done": 0, "total": 0, "detail": f"Pulling Ollama model {MODEL}..."}), encoding="utf-8")
             requests.post(f"{base_url}/api/pull", json={"name": MODEL, "stream": False}, timeout=1800).raise_for_status()
     except Exception as e:
-        print(f"Warning: could not verify/pull Ollama model {MODEL}: {e}", flush=True)
+        print(f"Warning: could not pull Ollama model {MODEL}: {e}", flush=True)
 
     chatter = load_chatter_by_date()
     logging.getLogger("PIL").setLevel(logging.WARNING)
