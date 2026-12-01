@@ -196,12 +196,7 @@ import { jsPDF } from 'jspdf';
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-3 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Portal Sync</span>
-                  <button disabled={isSyncing || !hasPortalCfg} onClick={() => (isDirty ? save(true, 'sync', {}) : refreshData('sync', {}))} title={!hasPortalCfg ? 'Enter Salesforce Portal URL, Username, and Password first' : 'Sync Chatter posts & photos'} className="px-2 py-0.5 rounded text-[11px] font-medium bg-sky-700 hover:bg-sky-600 text-white disabled:opacity-40 disabled:cursor-not-allowed">
-                    Sync Portal
-                  </button>
-                </div>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Portal Sync</div>
                 <label className="block" title="Experience Cloud login URL for your contractor portal">
                   <span className="text-slate-300">Salesforce Portal Login URL</span>
                   <input type="text" value={cfg.SF_LOGIN_URL} onChange={e => setCfg({ ...cfg, SF_LOGIN_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
@@ -214,18 +209,18 @@ import { jsPDF } from 'jspdf';
                   <span className="text-slate-300">Portal Password</span>
                   <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
                 </label>
+                <div className="flex justify-end pt-1">
+                  <button disabled={isSyncing || !hasPortalCfg} onClick={() => (isDirty ? save(true, 'sync', {}) : refreshData('sync', {}))} title={!hasPortalCfg ? 'Enter Salesforce Portal URL, Username, and Password first' : 'Sync Chatter posts & photos'} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white disabled:opacity-40 disabled:cursor-not-allowed">
+                    {isDirty ? 'Save & Sync Portal' : 'Sync Portal'}
+                  </button>
+                </div>
               </div>
               <div className="space-y-3 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">AI Photo Analysis</span>
-                  <div className="flex items-center gap-2">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${ollamaOk === true ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : ollamaOk === false ? 'bg-rose-950 text-rose-400 border-rose-800/60' : 'bg-slate-900 text-slate-400 border-slate-700'}`}>
-                      Ollama: {ollamaOk === true ? 'Online' : ollamaOk === false ? 'Offline' : 'Checking...'}
-                    </span>
-                    <button disabled={isSyncing || ollamaOk === false} onClick={() => (isDirty ? save(true, 'analyze', {}) : refreshData('analyze', {}))} title={ollamaOk === false ? 'Ollama is offline' : 'Analyze pending photos'} className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-700 hover:bg-emerald-600 text-white disabled:opacity-40 disabled:cursor-not-allowed">
-                      Analyze
-                    </button>
-                  </div>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${ollamaOk === true ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : ollamaOk === false ? 'bg-rose-950 text-rose-400 border-rose-800/60' : 'bg-slate-900 text-slate-400 border-slate-700'}`}>
+                    Ollama: {ollamaOk === true ? 'Online' : ollamaOk === false ? 'Offline' : 'Checking...'}
+                  </span>
                 </div>
                 <label className="block" title="2b/4b: fast on CPU or iGPU (~2-3GB). 8b: sharper tools/surfaces (8GB+ VRAM). 27b/32b: highest detail (24GB+ VRAM).">
                   <span className="text-slate-300">Vision Model</span>
@@ -268,6 +263,11 @@ import { jsPDF } from 'jspdf';
                     <input type="number" min="0" max="1" step="0.05" value={cfg.OLLAMA_TEMPERATURE} onChange={e => setCfg({ ...cfg, OLLAMA_TEMPERATURE: e.target.value })} className="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
                   </label>
                 </div>
+                <div className="flex justify-end pt-1">
+                  <button disabled={isSyncing || ollamaOk === false} onClick={() => (isDirty ? save(true, 'analyze', {}) : refreshData('analyze', {}))} title={ollamaOk === false ? 'Ollama is offline' : 'Analyze pending photos'} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-700 hover:bg-emerald-600 text-white disabled:opacity-40 disabled:cursor-not-allowed">
+                    {isDirty ? 'Save & Analyze' : 'Analyze'}
+                  </button>
+                </div>
               </div>
             </div>
             {cfgMsg && (
@@ -290,42 +290,11 @@ import { jsPDF } from 'jspdf';
                   Reset Data
                 </button>
               </div>
-              <div className="flex gap-2">
-                {isSyncing ? (
+              {isSyncing && (
+                <div className="flex gap-2">
                   <button onClick={cancelSync} className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-medium">Cancel</button>
-                ) : (
-                  <div className="relative inline-flex">
-                      {(() => {
-                        const doAnalyze = optAnalyze && ollamaOk !== false;
-                        const mode = optSync && doAnalyze ? 'all' : optSync ? 'sync' : doAnalyze ? 'analyze' : null;
-                        const canRun = !!mode && (!optSync || hasPortalCfg);
-                        const runSelected = () => isDirty
-                          ? save(true, mode, {})
-                          : refreshData(mode, {});
-                        return (
-                          <>
-                            <button disabled={!canRun} onClick={runSelected} title={!canRun ? 'Select at least one step (and enter portal credentials for Sync)' : ''} className="px-3 py-1.5 rounded-l-lg bg-sky-600 hover:bg-sky-500 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed">
-                              {isDirty ? 'Save & Run' : 'Refresh Data'}
-                            </button>
-                            <button onClick={() => setShowRefreshMenu(v => !v)} className="px-2 py-1.5 rounded-r-lg bg-sky-700 hover:bg-sky-600 text-white border-l border-sky-500/40" title="Run options">&#9662;</button>
-                            {showRefreshMenu && (
-                              <div className="absolute right-0 bottom-full mb-1.5 w-52 rounded-xl bg-slate-900 border border-slate-700 shadow-xl p-2 space-y-1.5 z-20">
-                                <label className="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-800 cursor-pointer text-slate-200">
-                                  <input type="checkbox" checked={optSync} onChange={e => setOptSync(e.target.checked)} />
-                                  <span>Sync Posts</span>
-                                </label>
-                                <label className={`flex items-center gap-2 px-2 py-1 rounded ${ollamaOk === false ? 'opacity-40 cursor-not-allowed text-slate-500' : 'hover:bg-slate-800 cursor-pointer text-slate-200'}`}>
-                                  <input type="checkbox" checked={doAnalyze} disabled={ollamaOk === false} onChange={e => setOptAnalyze(e.target.checked)} />
-                                  <span>Analyze{ollamaOk === false ? ' (offline)' : ''}</span>
-                                </label>
-                              </div>
-                            )}
-                          </>
-                        );
-                      })()}
-                    </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
             {showHistory && (
               <div className="rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2">
