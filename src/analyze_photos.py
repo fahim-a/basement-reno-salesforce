@@ -18,10 +18,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DIST_DIR = BASE_DIR / "dist"
 PHOTOS_DIR = DIST_DIR / "raw_downloads" / "photos"
 META_FILE = DIST_DIR / "photo_metadata.json"
-MODEL = "qwen3-vl:8b"
+MODEL = "gemma3:27b"
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MAX_IMAGE_DIM = 1024
-WORKERS = 4
+WORKERS = 2
 
 PROMPT = (
     "You are analyzing a residential basement renovation photo. "
@@ -85,7 +85,7 @@ def analyze_one(path: Path, max_dim: int | None, chatter: dict[str, str]) -> tup
         "stream": False,
         "format": "json",
         "keep_alive": "10m",
-        "options": {"num_ctx": 2048, "temperature": 0.1},
+        "options": {"num_ctx": 4096, "temperature": 0.1},
     }
     resp = requests.post(OLLAMA_URL, json=payload, timeout=120)
     resp.raise_for_status()
