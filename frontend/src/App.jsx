@@ -75,6 +75,9 @@ import { jsPDF } from 'jspdf';
       }, [showLogs]);
       const [expandedRun, setExpandedRun] = useState(null);
       const [showRefreshMenu, setShowRefreshMenu] = useState(false);
+      const [optReset, setOptReset] = useState(false);
+      const [optSync, setOptSync] = useState(true);
+      const [optAnalyze, setOptAnalyze] = useState(true);
       const timerRef = React.useRef(null);
       const activeEntryIdRef = React.useRef(null);
       const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
@@ -274,19 +277,39 @@ import { jsPDF } from 'jspdf';
                   <button onClick={cancelSync} className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-medium">Cancel</button>
                 ) : (
                   <div className="relative inline-flex">
-                      <button disabled={!hasPortalCfg} onClick={() => (isDirty ? save(true, 'all', { reset: true, force: true }) : refreshData('all'))} title={!hasPortalCfg ? 'Enter Salesforce Portal URL, Username, and Password first' : ''} className="px-3 py-1.5 rounded-l-lg bg-sky-600 hover:bg-sky-500 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed">
-                        {isDirty ? 'Save & Reset & Refresh' : 'Refresh Data'}
-                      </button>
-                      <button disabled={!hasPortalCfg} onClick={() => setShowRefreshMenu(v => !v)} className="px-2 py-1.5 rounded-r-lg bg-sky-700 hover:bg-sky-600 text-white border-l border-sky-500/40 disabled:opacity-50 disabled:cursor-not-allowed" title="Refresh options">&#9662;</button>
-                      {showRefreshMenu && (
-                        <div className="absolute right-0 bottom-full mb-1.5 w-56 rounded-xl bg-slate-900 border border-slate-700 shadow-xl py-1 z-20">
-                          <button onClick={() => (isDirty ? save(true, 'all') : refreshData('all'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200">Refresh All (Sync + Analyze)</button>
-                          <button onClick={() => (isDirty ? save(true, 'sync') : refreshData('sync'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200">Sync Portal Only (Posts &amp; Photos)</button>
-                          <button disabled={ollamaOk === false} onClick={() => (isDirty ? save(true, 'analyze') : refreshData('analyze'))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed" title={ollamaOk === false ? 'Ollama is offline' : ''}>Analyze Photos Only</button>
-                          <div className="my-1 border-t border-slate-800" />
-                          <button onClick={() => (isDirty ? save(true, 'all', { reset: true, force: true }) : refreshData('all', { reset: true, force: true }))} className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-amber-400">Reset &amp; Re-run All</button>
-                        </div>
-                      )}
+                      {(() => {
+                        const doAnalyze = optAnalyze && ollamaOk !== false;
+                        const doReset = isDirty ? true : optReset;
+                        const mode = optSync && doAnalyze ? 'all' : optSync ? 'sync' : doAnalyze ? 'analyze' : null;
+                        const canRun = !!mode && (!optSync || hasPortalCfg);
+                        const runSelected = () => isDirty
+                          ? save(true, mode, { reset: doReset, force: doReset })
+                          : refreshData(mode, { reset: doReset, force: doReset });
+                        return (
+                          <>
+                            <button disabled={!canRun} onClick={runSelected} title={!canRun ? 'Select at least one step (and enter portal credentials for Sync)' : ''} className="px-3 py-1.5 rounded-l-lg bg-sky-600 hover:bg-sky-500 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                              {isDirty ? 'Save & Run' : 'Refresh Data'}
+                            </button>
+                            <button onClick={() => setShowRefreshMenu(v => !v)} className="px-2 py-1.5 rounded-r-lg bg-sky-700 hover:bg-sky-600 text-white border-l border-sky-500/40" title="Run options">&#9662;</button>
+                            {showRefreshMenu && (
+                              <div className="absolute right-0 bottom-full mb-1.5 w-52 rounded-xl bg-slate-900 border border-slate-700 shadow-xl p-2 space-y-1.5 z-20">
+                                <label className="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-800 cursor-pointer text-amber-400">
+                                  <input type="checkbox" checked={doReset} disabled={isDirty} onChange={e => setOptReset(e.target.checked)} />
+                                  <span>Reset</span>
+                                </label>
+                                <label className="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-800 cursor-pointer text-slate-200">
+                                  <input type="checkbox" checked={optSync} onChange={e => setOptSync(e.target.checked)} />
+                                  <span>Sync Posts</span>
+                                </label>
+                                <label className={`flex items-center gap-2 px-2 py-1 rounded ${ollamaOk === false ? 'opacity-40 cursor-not-allowed text-slate-500' : 'hover:bg-slate-800 cursor-pointer text-slate-200'}`}>
+                                  <input type="checkbox" checked={doAnalyze} disabled={ollamaOk === false} onChange={e => setOptAnalyze(e.target.checked)} />
+                                  <span>Analyze{ollamaOk === false ? ' (offline)' : ''}</span>
+                                </label>
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                 )}
               </div>
