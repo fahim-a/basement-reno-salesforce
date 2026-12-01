@@ -57,8 +57,14 @@ class Handler(SimpleHTTPRequestHandler):
                 self.wfile.write(img.read_bytes())
                 return
         if self.path == "/api/settings":
+            from datetime import datetime, timezone
             vals = dotenv_values(ENV_FILE) if ENV_FILE.exists() else {}
-            return self._json(200, {k: vals.get(k) or os.getenv(k) or DEFAULTS.get(k, "") for k in KEYS})
+            res = {k: vals.get(k) or os.getenv(k) or DEFAULTS.get(k, "") for k in KEYS}
+            sync_f = BASE_DIR / "dist" / "raw_downloads" / "account_summary.json"
+            ana_f = BASE_DIR / "dist" / "raw_downloads" / "photo_metadata.json"
+            res["_last_synced"] = datetime.fromtimestamp(sync_f.stat().st_mtime, tz=timezone.utc).isoformat() if sync_f.exists() else None
+            res["_last_analyzed"] = datetime.fromtimestamp(ana_f.stat().st_mtime, tz=timezone.utc).isoformat() if ana_f.exists() else None
+            return self._json(200, res)
         if self.path == "/api/ollama":
             import urllib.request
             vals = dotenv_values(ENV_FILE) if ENV_FILE.exists() else {}

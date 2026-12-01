@@ -98,6 +98,8 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
   const [debugLogs, setDebugLogs] = useState([]);
   const [ollamaOk, setOllamaOk] = useState(null);
   const [serverOk, setServerOk] = useState(false);
+  const [lastSynced, setLastSynced] = useState(null);
+  const [lastAnalyzed, setLastAnalyzed] = useState(null);
   const [installedModels, setInstalledModels] = useState([]);
   const fetchLogs = () => fetch('/api/logs')
     .then(r => { if (!r.ok) throw new Error(); return r.json(); })
@@ -130,7 +132,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
   const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
   const hasPortalCfg = !!(cfg.SF_LOGIN_URL.trim() && cfg.SF_USERNAME.trim() && cfg.SF_PASSWORD.trim());
   useEffect(() => {
-    fetch('/api/settings').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(d => { setServerOk(true); const merged = { ...defCfg, ...d }; setCfg(merged); setInitialCfg(merged); }).catch(() => setServerOk(false));
+    fetch('/api/settings').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(d => { setServerOk(true); setLastSynced(d._last_synced || null); setLastAnalyzed(d._last_analyzed || null); const { _last_synced, _last_analyzed, ...rest } = d; const merged = { ...defCfg, ...rest }; setCfg(merged); setInitialCfg(merged); }).catch(() => setServerOk(false));
     fetch('/api/ollama').then(r => r.json()).then(d => { setOllamaOk(!!d.ok); setInstalledModels(d.models || []); }).catch(() => setOllamaOk(false));
     fetch('/api/progress').then(r => r.json()).then(p => {
       if (p && p.stage && p.stage !== 'idle') {
@@ -253,7 +255,8 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
               <span className="text-slate-300">Portal Password</span>
               <input type="password" value={cfg.SF_PASSWORD} onChange={e => setCfg({ ...cfg, SF_PASSWORD: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
             </label>
-            <div className="flex justify-end pt-1">
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-[11px] text-slate-500">Last synced: {lastSynced ? new Date(lastSynced).toLocaleString() : 'Never'}</span>
               <button disabled={isSyncing || !hasPortalCfg} onClick={() => (isDirty ? save(true, 'sync', {}) : refreshData('sync', {}))} title={!hasPortalCfg ? 'Enter Salesforce Portal URL, Username, and Password first' : 'Sync Chatter posts & photos'} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white disabled:opacity-40 disabled:cursor-not-allowed">
                 {isDirty ? 'Save & Sync Portal' : 'Sync Portal'}
               </button>
@@ -307,7 +310,8 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
                 <input type="number" min="0" max="1" step="0.05" value={cfg.OLLAMA_TEMPERATURE} onChange={e => setCfg({ ...cfg, OLLAMA_TEMPERATURE: e.target.value })} className="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
               </label>
             </div>
-            <div className="flex justify-end pt-1">
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-[11px] text-slate-500">Last analyzed: {lastAnalyzed ? new Date(lastAnalyzed).toLocaleString() : 'Never'}</span>
               <button disabled={isSyncing || ollamaOk === false} onClick={() => (isDirty ? save(true, 'analyze', {}) : refreshData('analyze', {}))} title={ollamaOk === false ? 'Ollama is offline' : 'Analyze pending photos'} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-700 hover:bg-emerald-600 text-white disabled:opacity-40 disabled:cursor-not-allowed">
                 {isDirty ? 'Save & Analyze' : 'Analyze'}
               </button>
