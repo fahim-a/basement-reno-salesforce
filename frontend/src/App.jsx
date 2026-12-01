@@ -97,6 +97,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
   const [showLogs, setShowLogs] = useState(false);
   const [debugLogs, setDebugLogs] = useState([]);
   const [ollamaOk, setOllamaOk] = useState(null);
+  const [serverOk, setServerOk] = useState(false);
   const [installedModels, setInstalledModels] = useState([]);
   const fetchLogs = () => fetch('/api/logs')
     .then(r => { if (!r.ok) throw new Error(); return r.json(); })
@@ -128,7 +129,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
   const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
   const hasPortalCfg = !!(cfg.SF_LOGIN_URL.trim() && cfg.SF_USERNAME.trim() && cfg.SF_PASSWORD.trim());
   useEffect(() => {
-    fetch('/api/settings').then(r => r.json()).then(d => { const merged = { ...defCfg, ...d }; setCfg(merged); setInitialCfg(merged); }).catch(() => { });
+    fetch('/api/settings').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(d => { setServerOk(true); const merged = { ...defCfg, ...d }; setCfg(merged); setInitialCfg(merged); }).catch(() => setServerOk(false));
     fetch('/api/ollama').then(r => r.json()).then(d => { setOllamaOk(!!d.ok); setInstalledModels(d.models || []); }).catch(() => setOllamaOk(false));
     fetch('/api/progress').then(r => r.json()).then(p => {
       if (p && p.stage && p.stage !== 'idle') {
@@ -326,7 +327,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
             <button onClick={() => { const next = !showLogs; setShowLogs(next); if (next) fetchLogs(); }} className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
               Debug Log
             </button>
-            <button onClick={resetAllData} className="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/60 text-rose-300">
+            <button disabled={!serverOk} onClick={resetAllData} title={!serverOk ? 'Requires src/server.py' : 'Clear all downloaded data'} className="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/60 text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed">
               Reset Data
             </button>
           </div>
