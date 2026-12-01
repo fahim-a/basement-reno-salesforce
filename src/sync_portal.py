@@ -345,13 +345,18 @@ def main() -> None:
             return idx, item, abs_url, photo_id, author, ts, r.headers, r.content
 
         print(f"Batch-downloading {len(pending_items)} photos (8 workers)...")
-        (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "sync", "done": 0, "total": len(pending_items), "detail": "Downloading photos..."}), encoding="utf-8")
+        _progress("Downloading photos...", 0, len(pending_items))
+        dl_bytes = 0
+        dl_t0 = time.monotonic()
         with ThreadPoolExecutor(max_workers=8) as pool:
             futs = [pool.submit(_fetch_photo, e) for e in pending_items]
             for done_cnt, fut in enumerate(as_completed(futs), start=1):
-                (DIST_DIR / "progress.json").write_text(json.dumps({"stage": "sync", "done": done_cnt, "total": len(pending_items), "detail": "Downloading photos..."}), encoding="utf-8")
                 try:
                     idx, item, abs_url, photo_id, author, ts, hdrs, data = fut.result()
+                    dl_bytes += len(data)
+                    mbps = (dl_bytes * 8) / (max(0.1, time.monotonic() - dl_t0) * 1_000_000)
+                    rate_str = f"{mbps:.1f} Mbps" if mbps >= 1 else f"{mbps * 1000:.0f} Kbps"
+                    _progress("Downloading photos...", done_cnt, len(pending_items), rate=rate_str)
                     ctype = hdrs.get("content-type", "").lower()
                     if "image" not in ctype or len(data) < 5000:
                         continue
