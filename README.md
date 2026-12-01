@@ -104,3 +104,10 @@ Then open `http://<SERVER-IP>:8090` on your LAN.
   - **Dynamic models:** Any other models currently installed on the configured Ollama server are also listed automatically (and refreshed whenever **Ollama URL** changes).
 - **Split-Button Sync & Cancel:** Run **Refresh All**, **Sync Portal Only**, **Analyze Photos Only**, or **Reset & Re-run All** (defaults to **Save & Reset & Refresh** when settings are modified; disabled until portal credentials are set), with **Cancel** (`/api/sync/cancel`) and automatic page reload on completion.
 - **Refresh History, Debug Log, Help & PDF Export:** Browser `localStorage` history of the last 20 runs (`h/m/s` duration, token counts, expandable step logs), live-refreshing `dist/debug.log` viewer (`/api/logs`), live **Help** modal (`README.md`), and client-side **Export PDF** (`jspdf`).
+
+### Custom User Posts & Photo Uploads (`Add Post`)
+![Add Post](docs/images/add_post.png)
+- Click **Add Post** in the header (`POST /api/posts`) to add your own comments/updates and upload single or batch photos with custom Author, Date, and Time.
+- Stored in `dist/user_data/` with unique `user_`-prefixed IDs and filenames, merged into the timeline alongside portal posts.
+- Photos without a manual description are automatically captioned by Ollama on the next **Analyze** run.
+- **Reset Data** prompts whether to keep or delete `dist/user_data/` (`keep_user_data`).
