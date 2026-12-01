@@ -100,7 +100,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       };
       return (
         <div className="my-6/95 flex items-center justify-center p-4" onClick={onClose}>
-          <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full mb-6 rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <span className="text-base font-bold text-white">Settings</span>
               <button onClick={onClose} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
@@ -255,6 +255,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         </div>
           </header>
+          {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
 
           {showSummary ? (
             <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
@@ -415,7 +416,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           </>)}
 
 
-          {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
         </div>
       );
     }

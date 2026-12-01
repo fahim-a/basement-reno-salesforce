@@ -26,6 +26,10 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
+        if self.path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
         if self.path == "/api/settings":
             vals = dotenv_values(ENV_FILE) if ENV_FILE.exists() else {}
             return self._json(200, {k: vals.get(k) or os.getenv(k, "") for k in KEYS})
