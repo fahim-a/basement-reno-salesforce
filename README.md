@@ -39,6 +39,14 @@ python src/analyze_photos.py --force
 python src/build_timeline.py
 ```
 
+### 4. Docker / Unraid Deployment (6-Hour Auto-Sync + LAN Hosting)
+`Dockerfile` and `docker-compose.yml` run the full stack (`basement-reno` + `ollama`), serve `dist/timeline/` on port `8090`, and run `python src/run.py` every 6 hours:
+```bash
+docker compose up -d
+docker exec basement-reno-ollama ollama pull qwen3-vl:2b
+```
+Then open `http://<SERVER-IP>:8090` on your LAN.
+
 ## Options & Configuration
 
 ### CLI Flags (`src/run.py` & individual scripts)
@@ -54,8 +62,8 @@ Copy `.env.example` to `.env` and fill in your credentials:
 - `SF_USERNAME` / `SF_PASSWORD` — Portal credentials.
 
 ### Vision Analyzer (`src/analyze_photos.py`)
-- `MODEL` (default `"qwen3-vl:8b"`) — Ollama vision model name.
-- `OLLAMA_URL` (default `"http://localhost:11434/api/generate"`) — Local Ollama endpoint.
+- `MODEL` / `OLLAMA_MODEL` (default `"gemma3:27b"`, or `"qwen3-vl:2b"` in `docker-compose.yml`) — Ollama vision model name.
+- `OLLAMA_URL` (default `"http://localhost:11434/api/generate"`, or `"http://ollama:11434/api/generate"` in Docker) — Ollama endpoint.
 - `MAX_IMAGE_DIM` (default `1024`) — Max pixel dimension for in-memory JPEG resizing before inference.
 - `WORKERS` (default `4`) — Concurrent `ThreadPoolExecutor` worker count.
 
