@@ -120,7 +120,14 @@ def main() -> None:
             shutil.rmtree(TODAY_DIR)
         if seen_file.exists():
             seen_file.unlink()
-        print("Reset raw_downloads and seen_posts.json.")
+        tl_dir = DIST_DIR / "timeline"
+        if (tl_dir / "data.js").exists():
+            (tl_dir / "data.js").unlink()
+        if tl_dir.exists():
+            for d in tl_dir.iterdir():
+                if d.is_dir() and len(d.name) == 10 and d.name[4] == "-" and d.name[7] == "-":
+                    shutil.rmtree(d)
+        print("Reset raw_downloads, seen_posts.json, and timeline data.")
     seen_posts = set(json.loads(seen_file.read_text(encoding="utf-8"))) if seen_file.exists() else set()
     TODAY_DIR.mkdir(parents=True, exist_ok=True)
     PHOTOS_DIR.mkdir(parents=True, exist_ok=True)

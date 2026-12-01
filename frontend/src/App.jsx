@@ -46,7 +46,7 @@ import { jsPDF } from 'jspdf';
     }
 
     const SettingsModal = React.memo(function SettingsModal({ onClose }) {
-      const defCfg = { OLLAMA_MODEL: 'qwen3-vl:2b', OLLAMA_URL: 'http://localhost:11434/api/generate', SF_LOGIN_URL: '', SF_USERNAME: '', SF_PASSWORD: '' };
+      const defCfg = { OLLAMA_MODEL: 'qwen3-vl:2b', OLLAMA_URL: 'http://localhost:11434/api/generate', ANALYZE_WORKERS: '2', MAX_IMAGE_DIM: '1024', OLLAMA_TEMPERATURE: '0.1', SF_LOGIN_URL: '', SF_USERNAME: '', SF_PASSWORD: '' };
       const HISTORY_KEY = 'reno_sync_history';
       const fmtDur = (s) => {
         if (s == null) return '';
@@ -235,6 +235,20 @@ import { jsPDF } from 'jspdf';
                   <span className="text-slate-300">Ollama URL</span>
                   <input type="text" value={cfg.OLLAMA_URL} onChange={e => setCfg({ ...cfg, OLLAMA_URL: e.target.value })} className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
                 </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <label className="block" title="Concurrent Ollama analysis workers (ANALYZE_WORKERS)">
+                    <span className="text-slate-300">Workers</span>
+                    <input type="number" min="1" max="8" value={cfg.ANALYZE_WORKERS} onChange={e => setCfg({ ...cfg, ANALYZE_WORKERS: e.target.value })} className="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <label className="block" title="Max pixel dimension before sending to Ollama (MAX_IMAGE_DIM)">
+                    <span className="text-slate-300">Max Dim</span>
+                    <input type="number" min="256" max="4096" step="128" value={cfg.MAX_IMAGE_DIM} onChange={e => setCfg({ ...cfg, MAX_IMAGE_DIM: e.target.value })} className="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                  <label className="block" title="Ollama sampling temperature (OLLAMA_TEMPERATURE)">
+                    <span className="text-slate-300">Temp</span>
+                    <input type="number" min="0" max="1" step="0.05" value={cfg.OLLAMA_TEMPERATURE} onChange={e => setCfg({ ...cfg, OLLAMA_TEMPERATURE: e.target.value })} className="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+                  </label>
+                </div>
               </div>
             </div>
             {cfgMsg && (

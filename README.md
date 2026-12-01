@@ -72,6 +72,7 @@ Then open `http://<SERVER-IP>:8090` on your LAN.
   - **Standalone:** Set `OLLAMA_MODEL` before running (e.g., `$env:OLLAMA_MODEL="qwen3-vl:8b"; python src/run.py`).
   - **Docker:** Update `OLLAMA_MODEL` and the `ollama pull` / `healthcheck` model name in `docker-compose.yml`, then run `docker compose up -d`.
 - `OLLAMA_URL` (default `"http://localhost:11434/api/generate"`, or `"http://ollama:11434/api/generate"` in Docker) — Ollama endpoint.
+- `ANALYZE_WORKERS` (default `2`), `MAX_IMAGE_DIM` (default `1024`), `OLLAMA_TEMPERATURE` (default `0.1`) — Concurrency, image resize dimension, and sampling temperature for Ollama analysis (also configurable in Settings).
 - `MAX_IMAGE_DIM` (default `1024`) — Max pixel dimension for in-memory JPEG resizing before inference.
 - `WORKERS` (default `4`) — Concurrent `ThreadPoolExecutor` worker count.
 

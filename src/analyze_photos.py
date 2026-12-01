@@ -86,7 +86,7 @@ def analyze_one(path: Path, max_dim: int | None, chatter: dict[str, str]) -> tup
         "stream": False,
         "format": "json",
         "keep_alive": "10m",
-        "options": {"num_ctx": 4096, "temperature": 0.1},
+        "options": {"num_ctx": 4096, "temperature": float(os.getenv("OLLAMA_TEMPERATURE", "0.1"))},
     }
     resp = requests.post(OLLAMA_URL, json=payload, timeout=120)
     resp.raise_for_status()
