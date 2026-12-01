@@ -122,6 +122,11 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
     return () => clearTimeout(t);
   }, [cfg.OLLAMA_URL, serverOk]);
   useEffect(() => {
+    if (showLogs && logPreRef.current) {
+      logPreRef.current.scrollTop = logPreRef.current.scrollHeight;
+    }
+  }, [debugLogs, showLogs]);
+  useEffect(() => {
     if (!showLogs) return;
     fetchLogs();
     const t = setInterval(fetchLogs, 2000);
@@ -140,6 +145,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
   const timerRef = React.useRef(null);
   const activeEntryIdRef = React.useRef(null);
   const activeModeRef = React.useRef('all');
+  const logPreRef = React.useRef(null);
   const isDirty = JSON.stringify(cfg) !== JSON.stringify(initialCfg);
   const hasPortalCfg = !!(cfg.SF_LOGIN_URL.trim() && cfg.SF_USERNAME.trim() && cfg.SF_PASSWORD.trim());
   useEffect(() => {
@@ -425,7 +431,7 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
               <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Debug Log (last 150 lines)</span>
               <button onClick={fetchLogs} className="text-[11px] text-sky-400 hover:text-sky-300">Refresh</button>
             </div>
-            <pre className="text-[11px] font-mono text-slate-300 max-h-48 overflow-y-auto whitespace-pre-wrap break-all">{debugLogs.length ? debugLogs.join('\n') : 'No debug.log entries yet.'}</pre>
+            <pre ref={logPreRef} className="text-[11px] font-mono text-slate-300 max-h-48 overflow-y-auto whitespace-pre-wrap break-all">{debugLogs.length ? debugLogs.join('\n') : 'No debug.log entries yet.'}</pre>
           </div>
         )}
       </div>
