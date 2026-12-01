@@ -279,7 +279,10 @@ const SettingsModal = React.memo(function SettingsModal({ onClose }) {
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">AI Photo Analysis</span>
               <div className="flex items-center gap-2">
-                <a href="https://github.com/ollama/ollama/blob/main/docs/api.md" target="_blank" rel="noreferrer" className="px-2 py-0.5 rounded-full text-[10px] font-medium border bg-sky-950 text-sky-400 border-sky-800/60 hover:bg-sky-900/60">Ollama API</a>
+                <a href="https://github.com/ollama/ollama/blob/main/docs/api.md" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border bg-sky-950 text-sky-400 border-sky-800/60 hover:bg-sky-900/60">
+                  <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current" aria-hidden="true"><path d="M12 2c-1.8 0-3.2 1.2-3.6 2.8-.6-.3-1.4-.2-1.9.3-.7.7-.6 1.9.1 2.6-.9 1.1-1.6 2.7-1.6 4.6 0 2.1.7 3.9 1.8 5.2-.3.8-.3 1.7.1 2.4.5.9 1.5 1.3 2.5 1.1.8.6 1.7 1 2.6 1s1.8-.4 2.6-1c1 .2 2-.2 2.5-1.1.4-.7.4-1.6.1-2.4 1.1-1.3 1.8-3.1 1.8-5.2 0-1.9-.7-3.5-1.6-4.6.7-.7.8-1.9.1-2.6-.5-.5-1.3-.6-1.9-.3C15.2 3.2 13.8 2 12 2zm-2 9a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm4 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-2 3c1.1 0 2 .6 2 1.3 0 .4-.4.7-1 .7h-2c-.6 0-1-.3-1-.7 0-.7.9-1.3 2-1.3z"/></svg>
+                  Ollama API
+                </a>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${ollamaOk === true ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : ollamaOk === false ? 'bg-rose-950 text-rose-400 border-rose-800/60' : 'bg-slate-900 text-slate-400 border-slate-700'}`}>
                   Ollama: {ollamaOk === true ? 'Online' : ollamaOk === false ? 'Offline' : 'Checking...'}
                 </span>
