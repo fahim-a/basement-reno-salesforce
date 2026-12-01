@@ -3,7 +3,7 @@ import base64
 import collections
 import io
 import json
-import logging
+import os
 import sys
 import threading
 import time
@@ -19,7 +19,7 @@ DIST_DIR = BASE_DIR / "dist"
 PHOTOS_DIR = DIST_DIR / "raw_downloads" / "photos"
 META_FILE = DIST_DIR / "photo_metadata.json"
 MODEL = "gemma3:27b"
-OLLAMA_URL = "http://localhost:11434/api/generate"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
 MAX_IMAGE_DIM = 1024
 WORKERS = 2
 

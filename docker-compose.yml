@@ -1,0 +1,13 @@
+services:
+  basement-reno:
+    build: .
+    container_name: basement-reno
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_URL=http://10.10.1.100:11434/api/generate
+    volumes:
+      - /mnt/cache/appdata/basement-reno/dist:/app/dist
