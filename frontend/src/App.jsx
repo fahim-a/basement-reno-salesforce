@@ -539,7 +539,7 @@ import { jsPDF } from 'jspdf';
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-5">
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
-                <img src="icon.svg" alt="" className="w-7 h-7 rounded-md" />
+                <img src="favicon.svg" alt="" className="w-7 h-7 rounded-md" />
                 Basement Renovation Timeline
               </h1>
               <p className="text-sm text-slate-400 mt-1">
