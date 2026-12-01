@@ -1,6 +1,6 @@
 # Basement Renovation Salesforce Portal Archive
 
-**[Live Static Demo](https://fahim-a.github.io/basement-reno-salesforce/)** *(sample data)*
+**[Live Static Demo](https://fahim-a.github.io/basement-reno-salesforce/)** *(sample data)* · **[Documentation Wiki](https://github.com/fahim-a/basement-reno-salesforce/wiki)**
 
 A local-first archival and visualization pipeline for a contractor's Salesforce Experience Cloud portal. Because customer/client portal accounts are not afforded Salesforce REST/Chatter API access (`/services/data/` returns `401 INVALID_SESSION_ID` / `403 API_DISABLED_FOR_ORG`), `src/sync_portal.py` automates a headless Chromium session via Playwright to extract Chatter posts, progress photos, and financial tables directly from the rendered portal UI.
 
