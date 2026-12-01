@@ -14,18 +14,18 @@ window.TIMELINE_DATA = {
   change_order_rows: [],
   days: [
     {
-      date: "2026-10-15",
+      date: "2026-11-27",
       messages: [
-        { author: "Site Supervisor", timestamp: "2026-10-15 09:30 AM", text: "Framing and rough-in electrical inspection passed today. Drywall delivery scheduled for tomorrow." }
+        { author: "Site Supervisor", timestamp: "2026-11-27 11:14 AM", text: "Site Visit - November 27, 2026\n\nDrywall Skim Coat = In Progress;\nPrime = Monday;\nPrime Check = Tuesday" }
       ],
       photos: [
-        { name: "timeline_overview.png", rel: "assets/demo_overview.png", phase: "Framing", room: "Main Rec Room", caption: "Sample basement framing and rough-in electrical progress." }
+        { name: "timeline_overview.png", rel: "assets/demo_overview.png", phase: "Drywall", room: "Main Rec Room", caption: "Drywall skim coat in progress ahead of priming." }
       ]
     },
     {
-      date: "2026-10-20",
+      date: "2026-11-30",
       messages: [
-        { author: "Project Manager", timestamp: "2026-10-20 02:15 PM", text: "Drywall hanging is complete; taping and mudding starts Monday." }
+        { author: "Site Supervisor", timestamp: "2026-11-30 10:08 AM", text: "Site Visit - November 30, 2026\n\nPrime = In Progress;\nWaterproofing & Tiling = Today;\nFurr out Shower Wall & Finish w/ Drywall Prime = This Week" }
       ],
       photos: []
     }
