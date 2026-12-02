@@ -22,7 +22,9 @@ docker compose up -d   # http://localhost:8090
 
 *Running locally without Docker*
 ```powershell
-pip install -r requirements.txt && playwright install chromium && python src/run.py && python src/server.py
+pip install -r requirements.txt
+playwright install chromium
+python src/run.py && python src/server.py
 ```
 
 For Docker/Unraid, Ollama model tuning, `/api/*` endpoints, and testing, see the **[Wiki](https://github.com/fahim-a/basement-reno-salesforce/wiki)**.
