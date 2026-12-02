@@ -15,14 +15,12 @@ A local-first archival and timeline app for a contractor's Salesforce Experience
 ## Quick Start
 
 ```powershell
-# 1. Install dependencies & configure .env (SF_LOGIN_URL, SF_USERNAME, SF_PASSWORD, OLLAMA_MODEL, OLLAMA_URL)
-pip install -r requirements.txt
-playwright install chromium
-
-# 2. Run pipeline & start server
-python src/run.py
-python src/server.py   # http://localhost:8090
+# 1. Configure .env (SF_LOGIN_URL, SF_USERNAME, SF_PASSWORD)
+# 2. Start the app + bundled Ollama
+docker compose up -d   # http://localhost:8090
 ```
+
+*(Running locally without Docker? `pip install -r requirements.txt && playwright install chromium && python src/run.py && python src/server.py`.)*
 
 For Docker/Unraid, Ollama model tuning, `/api/*` endpoints, and testing, see the **[Wiki](https://github.com/fahim-a/basement-reno-salesforce/wiki)**.
 
